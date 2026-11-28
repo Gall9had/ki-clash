@@ -15,7 +15,7 @@ GitHub Pages works too. Opened as a plain file, only the Wasteland stage is avai
 
 ## Model viewer and roster editor
 
-`viewer.html` works as a single file: open it straight from disk and it pulls the models from this GitHub repo (it needs an internet connection). When served with the repo, it reads `models/` instead.
+`viewer.html` works as a single file: open it straight from disk and it pulls the models from this GitHub repo, which needs an internet connection and the repo to be public. When served with the repo, it reads `models/` instead. To use models from your own computer (offline, or with the repo private), click LOAD MODELS and pick the folder, or drag the folder or `.glb` files onto the page. Files the viewer doesn't know appear under Unassigned.
 
 The left panel is the roster. Each box is one character select icon. Each row inside it is a skin, and the chips are that skin's forms in order, with the first one as the base form. The star marks the default skin, and its base form is the icon's portrait. Drag chips to:
 

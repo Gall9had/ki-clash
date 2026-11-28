@@ -20,7 +20,8 @@ button{font-family:var(--body)}
 background:linear-gradient(180deg,#fff7d1 0%,#ffc234 45%,#ff6a1a 75%,#c2260e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
 filter:drop-shadow(0 3px 0 #3a0d00)}
 .logo small{font-size:16px;letter-spacing:5px;margin-left:8px}
-.files{display:flex;gap:6px}
+.files{display:flex;gap:6px;flex-wrap:wrap}
+.files .tool{white-space:nowrap}
 #editor{flex:1;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px 16px 4px 16px;padding:10px}
 .help{font-size:11.5px;line-height:1.5;color:var(--dim);margin-bottom:10px}
 .help b{color:#fff}
@@ -63,7 +64,10 @@ display:flex;align-items:center;justify-content:center;font-family:var(--disp);f
 #meta{position:fixed;right:14px;top:56px;font-size:11.5px;color:var(--dim);text-align:right;line-height:1.5;z-index:2;pointer-events:none}
 #meta b{color:#fff}
 #status{position:fixed;left:calc(50% + 182px);top:42%;transform:translate(-50%,-50%);font-family:var(--disp);font-size:26px;letter-spacing:3px;color:#fff;text-shadow:0 2px 0 #000;z-index:2;text-align:center;pointer-events:none}
-#status.err{font-family:var(--body);font-size:15px;letter-spacing:0;color:var(--red);max-width:520px;line-height:1.5}
+#status.err{font-family:var(--body);font-size:15px;letter-spacing:0;color:var(--red);max-width:520px;line-height:1.5;pointer-events:auto}
+#status.err .tool{margin-top:12px;font-size:13px;padding:9px 16px}
+#dropHint{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(7,6,13,.75);border:3px dashed var(--gold);
+font-family:var(--disp);font-size:34px;letter-spacing:3px;color:var(--gold);pointer-events:none}
 
 /* ---------- character select preview (bottom) ---------- */
 #pick{position:fixed;left:384px;right:14px;bottom:14px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -102,6 +106,8 @@ display:flex;align-items:center;justify-content:center;font-family:var(--disp);f
     <button class="tool" id="bCopy" title="Copy the roster JSON to the clipboard">COPY JSON</button>
     <button class="tool" id="bImport" title="Load a roster JSON file">IMPORT</button>
     <button class="tool" id="bReset" title="Go back to the built-in roster">RESET</button>
+    <button class="tool" id="bLocal" title="Pick the folder that holds your .glb models">LOAD MODELS</button>
+    <input type="file" id="localDir" webkitdirectory multiple class="hidden">
     <input type="file" id="importFile" accept=".json,application/json" class="hidden">
   </div>
   <div id="editor"></div>
@@ -117,6 +123,7 @@ display:flex;align-items:center;justify-content:center;font-family:var(--disp);f
 </div>
 <div id="meta"></div>
 <div id="status"></div>
+<div id="dropHint" class="hidden">DROP MODELS HERE</div>
 
 <div id="pick">
   <div class="prow" id="skinRow"></div>
@@ -322,9 +329,13 @@ async function loadAny(file) {
   }
   throw lastErr;
 }
+// models the user picked from their own computer, by file name, tried before anything online
+const localFiles = new Map();
 function loadModel(file) {
   if (!cache[file]) {
-    cache[file] = loadAny(file).then(g => { fixMaterials(g.scene); return g; });
+    const local = localFiles.get(file);
+    const p = local ? new Promise((res, rej) => loader.load(local, res, undefined, rej)) : loadAny(file);
+    cache[file] = p.then(g => { fixMaterials(g.scene); return g; });
     cache[file].catch(() => { delete cache[file]; });
   }
   return cache[file];
@@ -388,7 +399,9 @@ function capturePortrait(obj, file) {
   obj.traverse(n => { if (!head && n.isBone && /^(g_|gd_)?head(_def)?(_\d+)*$/i.test(n.name)) head = n; });
   const look = head ? head.getWorldPosition(new V3()) : null;
   const y = look && look.y > h * 0.6 && look.y < h ? look.y + h * 0.02 : h * (big ? 0.72 : 0.87);
-  portraitCam.position.set(h * 0.03, y + h * 0.03, d); portraitCam.lookAt(0, y, 0);
+  // follow the head forward too: the ape hunches, so its head sits well in front of its centre
+  const hx = look && y === look.y + h * 0.02 ? look.x : 0, hz = look && y === look.y + h * 0.02 ? look.z : 0;
+  portraitCam.position.set(hx + h * 0.03, y + h * 0.03, hz + d); portraitCam.lookAt(hx, y, hz);
   sky.position.copy(portraitCam.position);
   renderer.setScissorTest(true); renderer.setScissor(0, 0, PW, PH); renderer.setViewport(0, 0, PW, PH);
   renderer.render(scene, portraitCam);
@@ -469,7 +482,9 @@ async function show(file, keepCamera) {
     if (token !== view.token) return;
     console.error(err);
     $('status').className = 'err';
-    $('status').textContent = `Couldn't load ${file}. Check your internet connection: models come from the ki-clash GitHub repo.`;
+    $('status').innerHTML = localFiles.size
+      ? `Couldn't load ${esc(file)}. It isn't in the folder you loaded, and the GitHub repo couldn't supply it either.<br><button class="tool" data-local>LOAD MODELS</button>`
+      : `Couldn't load ${esc(file)} from GitHub. The ki-clash repo is private, or you're offline, so pick the folder with your models on this computer instead.<br><button class="tool" data-local>LOAD MODELS</button>`;
     return;
   }
   if (token !== view.token) return;
@@ -663,6 +678,53 @@ $('bReset').onclick = () => {
   if (!confirm('Replace your roster with the built-in one? Export first if you want to keep it.')) return;
   roster = clone(DEFAULT_ROSTER); changed(); refreshTitle();
 };
+
+// ---------------- models from this computer ----------------
+function addLocalFiles(files) {
+  let n = 0;
+  for (const f of files) {
+    if (!/\.glb$/i.test(f.name)) continue;
+    const old = localFiles.get(f.name); if (old) URL.revokeObjectURL(old);
+    localFiles.set(f.name, URL.createObjectURL(f)); n++;
+    // anything new shows up under Unassigned, named after its file
+    const isAcc = Object.values(MODELS).some(m => m.acc === f.name);
+    if (!MODELS[f.name] && !isAcc) MODELS[f.name] = { char: f.name.replace(/\.glb$/i, '').replace(/[_-]+/g, ' ').trim().toUpperCase(), form: 'BASE' };
+    delete cache[f.name]; delete icons[f.name]; delete icons[f.name + ':failed'];
+  }
+  if (!n) { alert('No .glb files found there.'); return; }
+  const b = $('bLocal'); b.textContent = `${localFiles.size} MODELS LOADED`; b.classList.add('on');
+  renderEditor(); renderPick(); queueIcons();
+  if (view.file && (!view.model || $('status').className === 'err')) show(view.file, true);
+}
+$('bLocal').onclick = () => $('localDir').click();
+$('status').addEventListener('click', e => { if (e.target.closest('[data-local]')) $('localDir').click(); });
+$('localDir').onchange = e => { addLocalFiles([...e.target.files]); e.target.value = ''; };
+// drag a folder or .glb files from the desktop onto the page
+async function filesFromDrop(dt) {
+  const out = [], entries = [...dt.items].map(it => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+  if (!entries.length) return [...dt.files];
+  const walk = async entry => {
+    if (entry.isFile) out.push(await new Promise((res, rej) => entry.file(res, rej)));
+    else if (entry.isDirectory) {
+      const reader = entry.createReader();
+      for (;;) {
+        const batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+        if (!batch.length) break;
+        for (const e of batch) await walk(e);
+      }
+    }
+  };
+  for (const e of entries) await walk(e);
+  return out;
+}
+const fromDesktop = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+addEventListener('dragover', e => { if (!fromDesktop(e)) return; e.preventDefault(); $('dropHint').classList.remove('hidden'); });
+addEventListener('dragleave', e => { if (fromDesktop(e) && !e.relatedTarget) $('dropHint').classList.add('hidden'); });
+addEventListener('drop', async e => {
+  if (!fromDesktop(e)) return;
+  e.preventDefault(); $('dropHint').classList.add('hidden');
+  addLocalFiles(await filesFromDrop(e.dataTransfer));
+});
 
 // ---------------- viewer tools ----------------
 $('tSpin').onclick = () => { controls.autoRotate = !controls.autoRotate; setTool('tSpin', controls.autoRotate); };
