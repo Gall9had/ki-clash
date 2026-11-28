@@ -157,6 +157,8 @@ const MODELS = {
   'dbfz_goku_partial_ssj.glb': { char: 'GOKU', form: 'PARTIAL SSJ' },
   'dbfz_goku_ssj_updated.glb': { char: 'GOKU', form: 'SUPER SAIYAN' },
   'dbfz_goku_ssj3_buu_saga_manga_style.glb': { char: 'GOKU', form: 'SSJ3' },
+  'dbfz_goku_ssg.glb': { char: 'GOKU', form: 'SSG' },
+  'dbfz_goku_ssb.glb': { char: 'GOKU', form: 'SSB' },
   'dbsz_cc_goku_base.glb': { char: 'GOKU', form: 'CC OUTFIT' },
   'dbsz_-_vegeta_whis_armor_base.glb': { char: 'VEGETA', form: 'BASE' },
   'dbsz_-_vegeta_whis_armor_ss.glb': { char: 'VEGETA', form: 'SUPER SAIYAN' },
@@ -175,7 +177,7 @@ const MODELS = {
 const F = (file, name) => ({ name: name || MODELS[file].form, file });
 const DEFAULT_ROSTER = { version: 1, slots: [
   { name: 'GOKU', defaultSkin: 0, skins: [
-    { name: 'DBFZ', forms: [F('dbfz_goku_base_updated.glb'), F('dbfz_goku_partial_ssj.glb'), F('dbfz_goku_ssj_updated.glb'), F('dbfz_goku_ssj3_buu_saga_manga_style.glb')] },
+    { name: 'DBFZ', forms: [F('dbfz_goku_base_updated.glb'), F('dbfz_goku_partial_ssj.glb'), F('dbfz_goku_ssj_updated.glb'), F('dbfz_goku_ssj3_buu_saga_manga_style.glb'), F('dbfz_goku_ssg.glb'), F('dbfz_goku_ssb.glb')] },
     { name: 'SAIYAN SAGA', forms: [F('dbfz_goku_saiyan_saga.glb', 'BASE')] },
     { name: 'CC OUTFIT', forms: [F('dbsz_cc_goku_base.glb', 'BASE')] },
   ] },
@@ -191,6 +193,8 @@ const DEFAULT_ROSTER = { version: 1, slots: [
 ] };
 const STORE_KEY = 'kiclash.roster.v1';
 const RETIRED = ['vegeta_ssb_dbfz.glb']; // models taken out of the game, cleared from saved rosters too
+// new forms added to saved rosters too: [new model, the form it goes after]
+const ADDED = [['dbfz_goku_ssg.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb'], ['dbfz_goku_ssb.glb', 'dbfz_goku_ssg.glb']];
 const HEIGHT = 1.8; // every model is fitted to this height, unless MODELS says otherwise
 
 const $ = id => document.getElementById(id);
@@ -211,6 +215,14 @@ function dropRetired(r) {
     s.defaultSkin = Math.max(0, s.skins.indexOf(def));
   }
   r.slots = r.slots.filter(s => s.skins.length);
+  const used = new Set(r.slots.flatMap(s => s.skins.flatMap(k => k.forms.map(f => f.file))));
+  for (const [file, after] of ADDED) {
+    if (used.has(file)) continue;
+    for (const s of r.slots) for (const k of s.skins) {
+      const i = k.forms.findIndex(f => f.file === after);
+      if (i >= 0 && !used.has(file)) { k.forms.splice(i + 1, 0, F(file)); used.add(file); }
+    }
+  }
   return r;
 }
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(roster)); } catch (e) { /* storage blocked: keep working in memory */ } }
