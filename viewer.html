@@ -162,7 +162,6 @@ const MODELS = {
   'dbsz_-_vegeta_whis_armor_ss.glb': { char: 'VEGETA', form: 'SUPER SAIYAN' },
   'dbsz_-_vegeta_whis_armor_ssg.glb': { char: 'VEGETA', form: 'SSG' },
   'dbsz_-_vegeta_whis_armor_ssgss.glb': { char: 'VEGETA', form: 'SSGSS' },
-  'vegeta_ssb_dbfz.glb': { char: 'VEGETA', form: 'SSB' },
   'dbsz_gohan_black_base.glb': { char: 'GOKU BLACK', form: 'BASE' },
   'dbsz_gohan_black_rose.glb': { char: 'GOKU BLACK', form: 'ROSÉ' },
   'gohan_beast.glb': { char: 'GOHAN', form: 'BEAST' },
@@ -182,7 +181,6 @@ const DEFAULT_ROSTER = { version: 1, slots: [
   ] },
   { name: 'VEGETA', defaultSkin: 0, skins: [
     { name: 'WHIS ARMOR', forms: [F('dbsz_-_vegeta_whis_armor_base.glb'), F('dbsz_-_vegeta_whis_armor_ss.glb'), F('dbsz_-_vegeta_whis_armor_ssg.glb'), F('dbsz_-_vegeta_whis_armor_ssgss.glb')] },
-    { name: 'DBFZ', forms: [F('vegeta_ssb_dbfz.glb')] },
   ] },
   { name: 'GOKU BLACK', defaultSkin: 0, skins: [{ name: 'DEFAULT', forms: [F('dbsz_gohan_black_base.glb'), F('dbsz_gohan_black_rose.glb')] }] },
   { name: 'GOHAN', defaultSkin: 0, skins: [{ name: 'BEAST', forms: [F('gohan_beast.glb')] }] },
@@ -192,6 +190,7 @@ const DEFAULT_ROSTER = { version: 1, slots: [
   { name: 'GREAT APE', defaultSkin: 0, skins: [{ name: 'DEFAULT', forms: [F('great_ape_dbsz.glb')] }] },
 ] };
 const STORE_KEY = 'kiclash.roster.v1';
+const RETIRED = ['vegeta_ssb_dbfz.glb']; // models taken out of the game, cleared from saved rosters too
 const HEIGHT = 1.8; // every model is fitted to this height, unless MODELS says otherwise
 
 const $ = id => document.getElementById(id);
@@ -202,7 +201,17 @@ const clone = o => JSON.parse(JSON.stringify(o));
 // ---------------- roster data ----------------
 let roster = loadSaved() || clone(DEFAULT_ROSTER);
 function loadSaved() {
-  try { const r = JSON.parse(localStorage.getItem(STORE_KEY)); return validRoster(r) ? r : null; } catch (e) { return null; }
+  try { const r = JSON.parse(localStorage.getItem(STORE_KEY)); return validRoster(r) ? dropRetired(r) : null; } catch (e) { return null; }
+}
+function dropRetired(r) {
+  for (const s of r.slots) {
+    const def = s.skins[s.defaultSkin];
+    for (const k of s.skins) k.forms = k.forms.filter(f => !RETIRED.includes(f.file));
+    s.skins = s.skins.filter(k => k.forms.length);
+    s.defaultSkin = Math.max(0, s.skins.indexOf(def));
+  }
+  r.slots = r.slots.filter(s => s.skins.length);
+  return r;
 }
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(roster)); } catch (e) { /* storage blocked: keep working in memory */ } }
 function validRoster(r) {
@@ -670,6 +679,7 @@ $('importFile').onchange = async e => {
   try {
     const r = JSON.parse(await file.text());
     if (!validRoster(r)) throw new Error('not a roster');
+    dropRetired(r);
     r.slots.forEach(s => { if (!(s.defaultSkin >= 0 && s.defaultSkin < s.skins.length)) s.defaultSkin = 0; });
     roster = r; changed(); refreshTitle();
   } catch (err) { alert(`That file isn't a KI CLASH roster (${err.message}).`); }
