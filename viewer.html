@@ -217,7 +217,7 @@ const COSTUMES = {
   },
 };
 const familyOf = file => Object.keys(COSTUMES).find(k => COSTUMES[k].forms.includes(file));
-const HEIGHT = 1.8; // every model is fitted to this height, unless MODELS says otherwise
+const HEIGHT = 1.8, HEAD_FRAC = 0.8; // models are sized so their eye/head bone sits at HEAD_FRAC of HEIGHT (or of MODELS height)
 
 const $ = id => document.getElementById(id);
 const V3 = THREE.Vector3;
@@ -471,7 +471,13 @@ function fit(obj, file) {
   if (obj.userData.fitted) return obj.userData.fitted;
   obj.scale.setScalar(1); obj.position.set(0, 0, 0);
   const box = skinnedBounds(obj), size = box.getSize(new V3());
-  const s = ((MODELS[file] && MODELS[file].height) || HEIGHT) / (size.y || 1);
+  // size by the body, not total height: hair would otherwise shrink big-hair forms, so every form of a character
+  // is scaled to the same eye (or head-bone) height above its feet; models without such a bone fall back to total height
+  const want = (MODELS[file] && MODELS[file].height) || HEIGHT;
+  let mark = null; obj.traverse(n => { if (!mark && n.isBone && /head.?pupils.?root/i.test(n.name)) mark = n; });
+  if (!mark) obj.traverse(n => { if (!mark && n.isBone && /^(g_|gd_)?head(_def)?(_\d+)*$/i.test(n.name)) mark = n; });
+  const markH = mark ? mark.getWorldPosition(new V3()).y - box.min.y : 0;
+  const s = markH > size.y * 0.5 ? want * HEAD_FRAC / markH : want / (size.y || 1);
   obj.scale.setScalar(s);
   const c = box.getCenter(new V3());
   obj.position.set(-c.x * s, -box.min.y * s, -c.z * s);
