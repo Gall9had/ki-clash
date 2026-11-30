@@ -46,6 +46,9 @@ display:flex;align-items:center;justify-content:center;font-family:var(--disp);f
 .chip.on{background:#fff;color:#111;border-color:#fff}
 .chip .n{font-size:9px;opacity:.6}
 .chip.dragging{opacity:.35}
+.crow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0 0 6px;font:700 10px var(--body);letter-spacing:1px;color:var(--dim)}
+.ctog{font:700 10px var(--body);letter-spacing:.5px;padding:4px 7px;border-radius:5px;border:1px solid var(--line);background:none;color:var(--dim);cursor:pointer}
+.ctog.on{background:rgba(255,194,52,.18);border-color:var(--gold);color:#fff}
 .drop{margin-top:6px;padding:7px;border:1px dashed var(--line);border-radius:7px;font-size:11px;color:var(--dim);text-align:center}
 .over{border-color:var(--gold)!important;background:rgba(255,194,52,.12)!important;color:#fff}
 .tray{margin-top:4px}
@@ -128,6 +131,7 @@ font-family:var(--disp);font-size:34px;letter-spacing:3px;color:var(--gold);poin
 <div id="pick">
   <div class="prow" id="skinRow"></div>
   <div class="prow" id="formRow"></div>
+  <div class="prow" id="costumeRow"></div>
   <div id="tiles"></div>
   <div id="pickHint">Character select preview: one icon per character. Drag icons to reorder, or drop a form chip on an icon to add it as a new skin.</div>
 </div>
@@ -153,8 +157,6 @@ const MODEL_SOURCES = [
 // every model in the repo; char/form are the names a model gets when it is first placed
 const MODELS = {
   'dbfz_goku_base_updated.glb': { char: 'GOKU', form: 'BASE' },
-  'dbfz_goku_base_saiyan.glb': { char: 'GOKU', form: 'BASE' },
-  'dbfz_goku_base_cc.glb': { char: 'GOKU', form: 'BASE' },
   'dbfz_goku_partial_ssj.glb': { char: 'GOKU', form: 'PARTIAL SSJ' },
   'dbfz_goku_ssj_updated.glb': { char: 'GOKU', form: 'SUPER SAIYAN' },
   'dbfz_goku_ssj3_buu_saga_manga_style.glb': { char: 'GOKU', form: 'SSJ3' },
@@ -164,8 +166,8 @@ const MODELS = {
   'dbsz_-_vegeta_whis_armor_ss.glb': { char: 'VEGETA', form: 'SUPER SAIYAN' },
   'dbsz_-_vegeta_whis_armor_ssg.glb': { char: 'VEGETA', form: 'SSG' },
   'dbsz_-_vegeta_whis_armor_ssgss.glb': { char: 'VEGETA', form: 'SSGSS' },
-  'dbsz_gohan_black_base.glb': { char: 'GOKU BLACK', form: 'BASE' },
-  'dbsz_gohan_black_rose.glb': { char: 'GOKU BLACK', form: 'ROSÉ' },
+  'dbsz_gohan_black_base.glb': { char: 'GOHAN BLACK', form: 'BASE' },
+  'dbsz_gohan_black_rose.glb': { char: 'GOHAN BLACK', form: 'ROSÉ' },
   'gohan_beast.glb': { char: 'GOHAN', form: 'BEAST' },
   'bardock_base_dbfz.glb': { char: 'BARDOCK', form: 'BASE', acc: 'bardocks_bandana_dbfz.glb' },
   'bardock_ssj_dbfz.glb': { char: 'BARDOCK', form: 'SUPER SAIYAN', acc: 'bardocks_bandana_dbfz.glb' },
@@ -178,13 +180,11 @@ const F = (file, name) => ({ name: name || MODELS[file].form, file });
 const DEFAULT_ROSTER = { version: 1, slots: [
   { name: 'GOKU', defaultSkin: 0, skins: [
     { name: 'DBFZ', forms: [F('dbfz_goku_base_updated.glb'), F('dbfz_goku_partial_ssj.glb'), F('dbfz_goku_ssj_updated.glb'), F('dbfz_goku_ssj3_buu_saga_manga_style.glb'), F('dbfz_goku_ssg.glb'), F('dbfz_goku_ssb.glb')] },
-    { name: 'SAIYAN SAGA', forms: [F('dbfz_goku_base_saiyan.glb')] },
-    { name: 'CAPSULE CORP', forms: [F('dbfz_goku_base_cc.glb')] },
   ] },
   { name: 'VEGETA', defaultSkin: 0, skins: [
     { name: 'WHIS ARMOR', forms: [F('dbsz_-_vegeta_whis_armor_base.glb'), F('dbsz_-_vegeta_whis_armor_ss.glb'), F('dbsz_-_vegeta_whis_armor_ssg.glb'), F('dbsz_-_vegeta_whis_armor_ssgss.glb')] },
   ] },
-  { name: 'GOKU BLACK', defaultSkin: 0, skins: [{ name: 'DEFAULT', forms: [F('dbsz_gohan_black_base.glb'), F('dbsz_gohan_black_rose.glb')] }] },
+  { name: 'GOHAN BLACK', defaultSkin: 0, skins: [{ name: 'DEFAULT', forms: [F('dbsz_gohan_black_base.glb'), F('dbsz_gohan_black_rose.glb')] }] },
   { name: 'GOHAN', defaultSkin: 0, skins: [{ name: 'BEAST', forms: [F('gohan_beast.glb')] }] },
   { name: 'BARDOCK', defaultSkin: 0, skins: [{ name: 'DEFAULT', forms: [F('bardock_base_dbfz.glb'), F('bardock_ssj_dbfz.glb')] }] },
   { name: 'VEGITO', defaultSkin: 0, skins: [{ name: 'DEFAULT', forms: [F('vegito_dbfz.glb')] }] },
@@ -192,11 +192,31 @@ const DEFAULT_ROSTER = { version: 1, slots: [
   { name: 'GREAT APE', defaultSkin: 0, skins: [{ name: 'DEFAULT', forms: [F('great_ape_dbsz.glb')] }] },
 ] };
 const STORE_KEY = 'kiclash.roster.v1';
-const RETIRED = ['vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb']; // models taken out of the game, cleared from saved rosters too
+const RETIRED = ['vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb']; // models taken out of the game, cleared from saved rosters too
 // new forms added to saved rosters too: [new model, the form it goes after]
 const ADDED = [['dbfz_goku_ssg.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb'], ['dbfz_goku_ssb.glb', 'dbfz_goku_ssg.glb']];
 // new costumes added to saved rosters as their own skins: [model, character it belongs to, skin name]
-const ADDED_SKINS = [['dbfz_goku_base_saiyan.glb', 'GOKU', 'SAIYAN SAGA'], ['dbfz_goku_base_cc.glb', 'GOKU', 'CAPSULE CORP']];
+const ADDED_SKINS = [];
+const RENAMED = { 'GOKU BLACK': 'GOHAN BLACK' };
+
+// ---------------- costumes ----------------
+// A costume is a recipe painted onto a form's texture sheet when it loads: symbols in the gi circles plus colour swaps.
+// Every form in a family shares one sheet layout (with blank circles), so each costume works on every form.
+// both gi emblems read this circle on the sheet; the chest emblem is its own piece (material Outfit_Chest) so it can get a different copy
+const DISC = [0.8091, 0.5645, 416 / 2048]; // centre x, y and diameter, as fractions of the sheet
+const COSTUMES = {
+  goku: {
+    dir: 'costumes/goku/', sheet: 'Outfit_1',
+    forms: ['dbfz_goku_base_updated.glb', 'dbfz_goku_partial_ssj.glb', 'dbfz_goku_ssj_updated.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb', 'dbfz_goku_ssg.glb', 'dbfz_goku_ssb.glb'],
+    list: [
+      // symbol: [image, size as a fraction of the circle's diameter, mirror?]
+      { id: 'goku', name: 'GOKU', chest: ['goku_kanji.png', 0.82], back: ['goku_kanji.png', 0.82] },
+      { id: 'saiyan', name: 'SAIYAN SAGA', chest: ['kame.png', 0.78], back: ['king_kai.png', 1.0] },
+      { id: 'capsule', name: 'CAPSULE CORP', chest: ['capsule_small.png', 1.0, true], back: ['capsule_large.png', 1.0, true], blueToBlack: true },
+    ],
+  },
+};
+const familyOf = file => Object.keys(COSTUMES).find(k => COSTUMES[k].forms.includes(file));
 const HEIGHT = 1.8; // every model is fitted to this height, unless MODELS says otherwise
 
 const $ = id => document.getElementById(id);
@@ -217,6 +237,7 @@ function dropRetired(r) {
     s.defaultSkin = Math.max(0, s.skins.indexOf(def));
   }
   r.slots = r.slots.filter(s => s.skins.length);
+  for (const s of r.slots) if (RENAMED[s.name]) s.name = RENAMED[s.name];
   const used = new Set(r.slots.flatMap(s => s.skins.flatMap(k => k.forms.map(f => f.file))));
   for (const [file, after] of ADDED) {
     if (used.has(file)) continue;
@@ -369,6 +390,65 @@ function loadModel(file) {
   return cache[file];
 }
 
+const imgCache = {};
+function loadImage(dir, name) {
+  const key = dir + name;
+  if (!imgCache[key]) {
+    const order = [sourceIdx, ...MODEL_SOURCES.map((_, i) => i).filter(i => i !== sourceIdx && !(i === 0 && location.protocol === 'file:'))];
+    imgCache[key] = (async () => {
+      for (const i of order) {
+        try {
+          return await new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = rej; im.src = MODEL_SOURCES[i].replace(/models\/$/, dir) + name; });
+        } catch (e) { /* try the next source */ }
+      }
+      throw new Error('could not load ' + name);
+    })();
+    imgCache[key].catch(() => { delete imgCache[key]; });
+  }
+  return imgCache[key];
+}
+const costumeTex = {};
+// paint costume c onto the form's sheet; materials that use the sheet (colour or glow) get the painted copy
+async function applyCostume(root, file, fam, c) {
+  const F = COSTUMES[fam];
+  if (!root.userData.sheet) {
+    let tex = null; root.traverse(n => { if (!tex && n.isMesh && n.material.name === F.sheet) tex = n.material.map; });
+    if (!tex) return;
+    const users = []; root.traverse(n => { if (n.isMesh) for (const k of ['map', 'emissiveMap']) if (n.material[k] && n.material[k].image === tex.image) users.push([n.material, k]); });
+    root.userData.sheet = { tex, users };
+  }
+  const { tex, users } = root.userData.sheet, key = file + '|' + c.id;
+  if (!costumeTex[key]) {
+    const [chest, back] = await Promise.all([loadImage(F.dir, c.chest[0]), loadImage(F.dir, c.back[0])]);
+    costumeTex[key] = { chest: paintSheet(tex, c, c.chest, chest), back: paintSheet(tex, c, c.back, back) };
+  }
+  for (const [m, k] of users) { m[k] = costumeTex[key][m.name === 'Outfit_Chest' ? 'chest' : 'back']; m.needsUpdate = true; }
+}
+function paintSheet(tex, c, [, size, mirror], im) {
+  {
+    const img = tex.image, W = img.width, H = img.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+    if (c.blueToBlack) {
+      const d = g.getImageData(0, 0, W, H), p = d.data;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const u = x / W, v = y / H;
+        if ((u > 0.39 && v > 0.69) || (u > 0.30 && u < 0.46 && v > 0.65 && v < 0.93)) continue; // hair and eye colour swatches
+        const o = (y * W + x) * 4, r = p[o], gg = p[o + 1], b = p[o + 2];
+        if (b > r + 30 && b > gg + 10) { const l = 0.299 * r + 0.587 * gg + 0.114 * b, k = 14 + l * 0.42; p[o] = k; p[o + 1] = k; p[o + 2] = k + 6; }
+      }
+      g.putImageData(d, 0, 0);
+    }
+    const [cx, cy, dia] = DISC, s = size * dia * W / Math.max(im.width, im.height), w = im.width * s, h = im.height * s;
+    g.save(); g.translate(cx * W, cy * H); if (mirror) g.scale(-1, 1); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore();
+    const t = new THREE.CanvasTexture(cv);
+    t.flipY = tex.flipY; t.encoding = tex.encoding; t.wrapS = tex.wrapS; t.wrapT = tex.wrapT; t.anisotropy = tex.anisotropy;
+    return t;
+  }
+}
+const costumeFor = fam => { const id = view.costume[fam]; return COSTUMES[fam].list.find(c => c.id === id) || COSTUMES[fam].list[0]; };
+// costumes this character slot offers (all of them unless the slot lists some)
+const slotCostumes = (slot, fam) => COSTUMES[fam].list.filter(c => !slot || !slot.costumes || slot.costumes.includes(c.id));
+
 // Box3.setFromObject ignores skinning, and these models are skinned, so measure the posed vertices
 const _v = new V3();
 function skinnedBounds(root) {
@@ -468,7 +548,7 @@ function updateIcons() {
 }
 
 // ---------------- view state ----------------
-const view = { file: null, model: null, acc: null, showAcc: false, studio: false, wire: false, token: 0, fitted: null };
+const view = { costume: {}, file: null, model: null, acc: null, showAcc: false, studio: false, wire: false, token: 0, fitted: null };
 function setTool(id, on) { const b = $(id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
 function applyWire(root) {
   root.traverse(n => { if (n.isMesh) (Array.isArray(n.material) ? n.material : [n.material]).forEach(m => { m.wireframe = view.wire; }); });
@@ -515,6 +595,12 @@ async function show(file, keepCamera) {
       : `Couldn't load ${esc(file)} from GitHub. The ki-clash repo is private, or you're offline, so pick the folder with your models on this computer instead.<br><button class="tool" data-local>LOAD MODELS</button>`;
     return;
   }
+  const fam = familyOf(file);
+  if (fam) {
+    const at = findFile(file), allowed = slotCostumes(at && at.slot, fam);
+    if (!allowed.includes(costumeFor(fam))) view.costume[fam] = allowed[0] && allowed[0].id;
+    await applyCostume(gltf.scene, file, fam, costumeFor(fam)).catch(e => console.error(e));
+  }
   if (token !== view.token) return;
   if (view.model) scene.remove(view.model);
   if (view.acc) scene.remove(view.acc);
@@ -556,6 +642,8 @@ function renderEditor() {
           <input class="name kname" data-si="${si}" data-ki="${ki}" value="${esc(skin.name)}" aria-label="Skin name"><button class="x" data-del-skin="${si}:${ki}" title="Remove this skin (its models go to Unassigned)">×</button></div>
           <div class="forms" data-drop="form" data-si="${si}" data-ki="${ki}">${skin.forms.map(chipHTML).join('')}</div>
         </div>`).join('')}
+        ${(() => { const fam = slot.skins.flatMap(k => k.forms).map(f => familyOf(f.file)).find(Boolean); if (!fam) return '';
+          return `<div class="crow">COSTUMES ${COSTUMES[fam].list.map(c => `<button class="ctog${!slot.costumes || slot.costumes.includes(c.id) ? ' on' : ''}" data-ctog="${si}:${c.id}:${fam}" aria-pressed="${!slot.costumes || slot.costumes.includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>`; })()}
         <div class="drop" data-drop="skin" data-si="${si}">+ drop here for a new skin</div>
       </div>`;
     }).join('')
@@ -567,6 +655,15 @@ function renderEditor() {
 $('editor').addEventListener('click', e => {
   const chip = e.target.closest('.chip');
   if (chip) { show(chip.dataset.file, true); return; }
+  const ct = e.target.closest('[data-ctog]');
+  if (ct) {
+    const [si, id, fam] = ct.dataset.ctog.split(':'), slot = roster.slots[+si];
+    const on = new Set(slot.costumes || COSTUMES[fam].list.map(c => c.id));
+    if (on.has(id)) { if (on.size > 1) on.delete(id); } else on.add(id);
+    slot.costumes = COSTUMES[fam].list.map(c => c.id).filter(x => on.has(x));
+    if (slot.costumes.length === COSTUMES[fam].list.length) delete slot.costumes;
+    changed(); if (view.file && familyOf(view.file) === fam) show(view.file, true); return;
+  }
   const star = e.target.closest('[data-star]');
   if (star) { const [si, ki] = star.dataset.star.split(':').map(Number); roster.slots[si].defaultSkin = ki; changed(); return; }
   const ds = e.target.closest('[data-del-slot]');
@@ -640,6 +737,9 @@ function renderPick() {
     `<button class="tool${k === at.skin ? ' on' : ''}" data-skin="${ki}">${ki === cur.defaultSkin ? '★ ' : ''}${esc(k.name)}</button>`).join('') : '';
   $('formRow').innerHTML = at && at.skin.forms.length > 1 ? '<span class="lbl">FORM</span>' + at.skin.forms.map((f, i) =>
     `<button class="tool${f.file === view.file ? ' on' : ''}" data-file="${esc(f.file)}">${esc(f.name)}</button>`).join('') : '';
+  const fam = view.file && familyOf(view.file), cs = fam ? slotCostumes(cur, fam) : [];
+  $('costumeRow').innerHTML = cs.length > 1 ? '<span class="lbl">COSTUME</span>' + cs.map(c =>
+    `<button class="tool${c === costumeFor(fam) ? ' on' : ''}" data-costume="${c.id}">${esc(c.name)}</button>`).join('') : '';
   resize();
 }
 $('tiles').addEventListener('click', e => {
@@ -651,6 +751,10 @@ $('skinRow').addEventListener('click', e => {
   show(cur.skins[+b.dataset.skin].forms[0].file, true);
 });
 $('formRow').addEventListener('click', e => { const b = e.target.closest('[data-file]'); if (b) show(b.dataset.file, true); });
+$('costumeRow').addEventListener('click', e => {
+  const b = e.target.closest('[data-costume]'), fam = view.file && familyOf(view.file); if (!b || !fam) return;
+  view.costume[fam] = b.dataset.costume; show(view.file, true);
+});
 $('tiles').addEventListener('dragstart', e => {
   const t = e.target.closest('.tile'); if (!t) return;
   dragSlot = +t.dataset.si; e.dataTransfer.setData(DRAG_SLOT, String(dragSlot)); e.dataTransfer.effectAllowed = 'move';

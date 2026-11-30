@@ -28,6 +28,10 @@ Double-click a name to rename it. The roster is saved in the browser. EXPORT dow
 
 To add a model, put the `.glb` in `models/` and add a line to `MODELS` at the top of the script in `viewer.html`.
 
+## Costumes
+
+A costume is a recipe in `COSTUMES` in `viewer.html`, not a model: the symbols for the chest and back gi emblems (images in `costumes/<character>/`) plus optional colour swaps. When a form loads, the viewer paints the recipe onto that form's texture sheet, so every costume works on every form of the character. The Goku forms carry blank emblem circles, and the chest emblem is its own piece (material `Outfit_Chest`) so chest and back can differ. Each character box in the roster editor has COSTUMES toggles for which costumes that slot offers.
+
 ## Stages
 
 Pick a stage on the character select screen:
