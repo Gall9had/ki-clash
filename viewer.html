@@ -186,11 +186,6 @@ const MODELS = {
   'dbfz_ssb_goku_whis_gi.glb': { char: 'GOKU', form: 'SSB' },
   'dbfz_ui_goku_whis_gi_outfit.glb': { char: 'GOKU', form: 'UI SIGN' },
   'dbfz_mui_goku_whis_gi_outfit.glb': { char: 'GOKU', form: 'MUI' },
-  'dbfz_goku_base_xps_to_fbx.glb': { char: 'GOKU', form: 'BASE' },
-  'dbfz_goku_ssj_xps_to_fbx.glb': { char: 'GOKU', form: 'SUPER SAIYAN' },
-  'dbfz_goku_ssj3_xps_to_fbx.glb': { char: 'GOKU', form: 'SSJ3' },
-  'dbfz_goku_ssg_xps_to_fbx.glb': { char: 'GOKU', form: 'SSG' },
-  'dbfz_goku_ssb_xps_to_fbx.glb': { char: 'GOKU', form: 'SSB' },
   'dbfz_goku_ssg_toyotaro.glb': { char: 'GOKU', form: 'SSG (TOYOTARO)' },
   'dbfz_goku_ssb_vanilla_style.glb': { char: 'GOKU', form: 'SSB (VANILLA)' },
   'dbfz_goku_ssb_kaioken.glb': { char: 'GOKU', form: 'SSB KAIOKEN' },
@@ -215,12 +210,6 @@ const MODELS = {
   'dbfz_ssj3_vegeta_updated.glb': { char: 'VEGETA', form: 'SSJ3' },
   'dbfz_ssj4_vegeta_updated.glb': { char: 'VEGETA', form: 'SSJ4' },
   'dbfz_ultra_ego_vegeta.glb': { char: 'VEGETA', form: 'ULTRA EGO' },
-  'dbfz_vegeta_xps_to_fbx.glb': { char: 'VEGETA', form: 'BASE' },
-  'dbfz_ssj_vegeta_xps_to_fbx.glb': { char: 'VEGETA', form: 'SUPER SAIYAN' },
-  'dbfz_ssg_vegeta_xps_to_fbx.glb': { char: 'VEGETA', form: 'SSG' },
-  'dbfz_ssb_vegeta_xps_to_fbx.glb': { char: 'VEGETA', form: 'SSB' },
-  'dbfz_ssbe_vegeta_xps_to_fbx.glb': { char: 'VEGETA', form: 'SSBE' },
-  'dbfz_ssj4_vegeta_xps_to_fbx.glb': { char: 'VEGETA', form: 'SSJ4' },
   'dbfz_vegeta_saiyan_saga.glb': { char: 'VEGETA', form: 'BASE' },
   'dbfz_saiyan_saga_vegeta_alt_colors.glb': { char: 'VEGETA', form: 'ALT COLOURS' },
   'dbfz_vegeta_frieza_saga.glb': { char: 'VEGETA', form: 'BASE' },
@@ -242,7 +231,6 @@ const MODELS = {
   'dbfz_dbsh_adult_gohan_ssj.glb': { char: 'GOHAN', form: 'SUPER SAIYAN' },
   'dbfz_dbsh_adult_gohan_with_cape.glb': { char: 'GOHAN', form: 'BASE' },
   'dbfz_dbsh_adult_gohan_ssj_with_cape.glb': { char: 'GOHAN', form: 'SUPER SAIYAN' },
-  'dbfz_gohan_ssj__base_xps_to_fbx.glb': { char: 'GOHAN', form: 'BASE / SSJ' },
   'gohan_saiyaman_dbxv2.glb': { char: 'GOHAN', form: 'BASE' },
   'dbfz_dbsh_bardock_base.glb': { char: 'BARDOCK', form: 'BASE' },
   'dbfz_dbsh_bardock_ssj.glb': { char: 'BARDOCK', form: 'SUPER SAIYAN' },
@@ -302,7 +290,7 @@ const DEFAULT_ROSTER_BASE = { version: 1, slots: [
   { name: 'GREAT APE', defaultSkin: 0, skins: [{ name: 'DEFAULT', forms: [F('great_ape_dbsz.glb')] }] },
 ] };
 const STORE_KEY = 'kiclash.roster.v1';
-const RETIRED = ['goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb']; // models taken out of the game, cleared from saved rosters too
+const RETIRED = [/xps_to_fbx/, 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb']; // models taken out of the game, cleared from saved rosters too
 // new forms added to saved rosters too: [new model, the form it goes after]
 const ADDED = [['dbfz_goku_ssg.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb'], ['dbfz_goku_ssb.glb', 'dbfz_goku_ssg.glb']];
 // new costumes added to saved rosters as their own skins: [model, character it belongs to, skin name]
@@ -319,11 +307,6 @@ const ADDED_SKINS = [
   ['dbfz_ssb_goku_whis_gi.glb', 'GOKU', 'WHIS GI', 'SSB'],
   ['dbfz_ui_goku_whis_gi_outfit.glb', 'GOKU', 'WHIS GI', 'UI SIGN'],
   ['dbfz_mui_goku_whis_gi_outfit.glb', 'GOKU', 'WHIS GI', 'MUI'],
-  ['dbfz_goku_base_xps_to_fbx.glb', 'GOKU', 'XPS', 'BASE'],
-  ['dbfz_goku_ssj_xps_to_fbx.glb', 'GOKU', 'XPS', 'SUPER SAIYAN'],
-  ['dbfz_goku_ssj3_xps_to_fbx.glb', 'GOKU', 'XPS', 'SSJ3'],
-  ['dbfz_goku_ssg_xps_to_fbx.glb', 'GOKU', 'XPS', 'SSG'],
-  ['dbfz_goku_ssb_xps_to_fbx.glb', 'GOKU', 'XPS', 'SSB'],
   ['dbfz_goku_ssg_toyotaro.glb', 'GOKU', 'EXTRA FORMS', 'SSG (TOYOTARO)'],
   ['dbfz_goku_ssb_vanilla_style.glb', 'GOKU', 'EXTRA FORMS', 'SSB (VANILLA)'],
   ['dbfz_goku_ssb_kaioken.glb', 'GOKU', 'EXTRA FORMS', 'SSB KAIOKEN'],
@@ -348,12 +331,6 @@ const ADDED_SKINS = [
   ['dbfz_ssj3_vegeta_updated.glb', 'VEGETA', 'DBFZ', 'SSJ3'],
   ['dbfz_ssj4_vegeta_updated.glb', 'VEGETA', 'DBFZ', 'SSJ4'],
   ['dbfz_ultra_ego_vegeta.glb', 'VEGETA', 'DBFZ', 'ULTRA EGO'],
-  ['dbfz_vegeta_xps_to_fbx.glb', 'VEGETA', 'XPS', 'BASE'],
-  ['dbfz_ssj_vegeta_xps_to_fbx.glb', 'VEGETA', 'XPS', 'SUPER SAIYAN'],
-  ['dbfz_ssg_vegeta_xps_to_fbx.glb', 'VEGETA', 'XPS', 'SSG'],
-  ['dbfz_ssb_vegeta_xps_to_fbx.glb', 'VEGETA', 'XPS', 'SSB'],
-  ['dbfz_ssbe_vegeta_xps_to_fbx.glb', 'VEGETA', 'XPS', 'SSBE'],
-  ['dbfz_ssj4_vegeta_xps_to_fbx.glb', 'VEGETA', 'XPS', 'SSJ4'],
   ['dbfz_vegeta_saiyan_saga.glb', 'VEGETA', 'SAIYAN SAGA', 'BASE'],
   ['dbfz_saiyan_saga_vegeta_alt_colors.glb', 'VEGETA', 'SAIYAN SAGA', 'ALT COLOURS'],
   ['dbfz_vegeta_frieza_saga.glb', 'VEGETA', 'FRIEZA SAGA', 'BASE'],
@@ -375,7 +352,6 @@ const ADDED_SKINS = [
   ['dbfz_dbsh_adult_gohan_ssj.glb', 'GOHAN', 'SUPER HERO', 'SUPER SAIYAN'],
   ['dbfz_dbsh_adult_gohan_with_cape.glb', 'GOHAN', 'SUPER HERO CAPE', 'BASE'],
   ['dbfz_dbsh_adult_gohan_ssj_with_cape.glb', 'GOHAN', 'SUPER HERO CAPE', 'SUPER SAIYAN'],
-  ['dbfz_gohan_ssj__base_xps_to_fbx.glb', 'GOHAN', 'XPS', 'BASE / SSJ'],
   ['gohan_saiyaman_dbxv2.glb', 'GOHAN', 'SAIYAMAN', 'BASE'],
   ['dbfz_dbsh_bardock_base.glb', 'BARDOCK', 'SUPER HERO', 'BASE'],
   ['dbfz_dbsh_bardock_ssj.glb', 'BARDOCK', 'SUPER HERO', 'SUPER SAIYAN'],
@@ -461,7 +437,7 @@ function loadSaved() {
 function dropRetired(r) {
   for (const s of r.slots) {
     const def = s.skins[s.defaultSkin];
-    for (const k of s.skins) k.forms = k.forms.filter(f => !RETIRED.includes(f.file));
+    for (const k of s.skins) k.forms = k.forms.filter(f => !RETIRED.some(x => x instanceof RegExp ? x.test(f.file) : x === f.file));
     s.skins = s.skins.filter(k => k.forms.length);
     s.defaultSkin = Math.max(0, s.skins.indexOf(def));
   }
