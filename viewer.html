@@ -196,7 +196,7 @@ const MODELS = {
   'dbfz_goku_battle_armored_swole.glb': { char: 'GOKU', form: 'ARMORED' },
   'dbfz_sab_goku.glb': { char: 'GOKU', form: 'BASE' },
   'gt_goku_dbfz.glb': { char: 'GOKU', form: 'BASE' },
-  'dbfz_xeno_goku.glb': { char: 'GOKU', form: 'SSJ4' },
+  'dbfz_xeno_goku.glb': { char: 'GOKU', form: 'BASE' },
   'dbxv2_goku_damaged1.glb': { char: 'GOKU', form: 'DAMAGED' },
   'dbxv2_goku_damaged1_ssj.glb': { char: 'GOKU', form: 'DAMAGED SSJ' },
   'dbxv2_goku_damaged2.glb': { char: 'GOKU', form: 'DAMAGED 2' },
@@ -318,7 +318,7 @@ const ADDED_SKINS = [
   ['dbfz_goku_battle_armored_swole.glb', 'GOKU', 'BATTLE SUIT', 'ARMORED'],
   ['dbfz_sab_goku.glb', 'GOKU', 'SAB', 'BASE'],
   ['gt_goku_dbfz.glb', 'GOKU', 'GT', 'BASE'],
-  ['dbfz_xeno_goku.glb', 'GOKU', 'XENO', 'SSJ4'],
+  ['dbfz_xeno_goku.glb', 'GOKU', 'XENO', 'BASE'],
   ['dbxv2_goku_damaged1.glb', 'GOKU', 'XENOVERSE', 'DAMAGED'],
   ['dbxv2_goku_damaged1_ssj.glb', 'GOKU', 'XENOVERSE', 'DAMAGED SSJ'],
   ['dbxv2_goku_damaged2.glb', 'GOKU', 'XENOVERSE', 'DAMAGED 2'],
@@ -416,10 +416,12 @@ const COSTUMES = {
     dir: 'costumes/goku/', sheet: 'Outfit_1',
     forms: ['dbfz_goku_base_updated.glb', 'dbfz_goku_partial_ssj.glb', 'dbfz_goku_ssj_updated.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb', 'dbfz_goku_ssg.glb', 'dbfz_goku_ssb.glb'],
     list: [
-      // symbol: [image, size as a fraction of the circle's diameter, mirror?]
+      // symbol: [image, size as a fraction of the circle's diameter, mirror?, rotate degrees]; null for none
+      // gi: a whole texture sheet whose gi area replaces the form's; disc: colour to fill the emblem circles first
       { id: 'goku', name: 'GOKU', chest: ['goku_kanji.png', 0.82], back: ['goku_kanji.png', 0.82] },
       { id: 'saiyan', name: 'SAIYAN SAGA', chest: ['kame.png', 0.78], back: ['king_kai.png', 1.0] },
-      { id: 'capsule', name: 'CAPSULE CORP', chest: ['capsule_small.png', 1.0, true], back: ['capsule_large.png', 1.0, true], blueToBlack: true },
+      // the gi from the Capsule Corp model (black undershirt, sash, wristbands, boots): small logo on the chest, plain back
+      { id: 'capsule', name: 'CAPSULE CORP', gi: 'cc_gi.png', disc: '#ff7924', chest: ['cc_logo.png', 0.42, false, 90], back: null },
     ],
   },
 };
@@ -629,15 +631,20 @@ async function applyCostume(root, file, fam, c) {
   }
   const { tex, users } = root.userData.sheet, key = file + '|' + c.id;
   if (!costumeTex[key]) {
-    const [chest, back] = await Promise.all([loadImage(F.dir, c.chest[0]), loadImage(F.dir, c.back[0])]);
-    costumeTex[key] = { chest: paintSheet(tex, c, c.chest, chest), back: paintSheet(tex, c, c.back, back) };
+    const ld = n => n ? loadImage(F.dir, n) : Promise.resolve(null);
+    const [chest, back, gi] = await Promise.all([ld(c.chest && c.chest[0]), ld(c.back && c.back[0]), ld(c.gi)]);
+    costumeTex[key] = { chest: paintSheet(tex, c, c.chest, chest, gi), back: paintSheet(tex, c, c.back, back, gi) };
   }
   for (const [m, k] of users) { m[k] = costumeTex[key][m.name === 'Outfit_Chest' ? 'chest' : 'back']; m.needsUpdate = true; }
 }
-function paintSheet(tex, c, [, size, mirror], im) {
+function paintSheet(tex, c, sym, im, gi) {
   {
     const img = tex.image, W = img.width, H = img.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+    // gi area of the sheet (right of the skin column, above the hair swatch) taken from the costume's own sheet
+    if (gi) { const x0 = Math.round(0.39 * W), y1 = Math.round(0.69 * H), gx = gi.width / W, gy = gi.height / H;
+      g.drawImage(gi, x0 * gx, 0, (W - x0) * gx, y1 * gy, x0, 0, W - x0, y1); }
+    if (c.disc) for (const [cx, cy, dia] of [DISC, [0.5608, 0.5183, 269 / 2048]]) { g.fillStyle = c.disc; g.beginPath(); g.arc(cx * W, cy * H, dia * W / 2 + 1, 0, Math.PI * 2); g.fill(); }
     if (c.blueToBlack) {
       const d = g.getImageData(0, 0, W, H), p = d.data;
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -648,8 +655,9 @@ function paintSheet(tex, c, [, size, mirror], im) {
       }
       g.putImageData(d, 0, 0);
     }
-    const [cx, cy, dia] = DISC, s = size * dia * W / Math.max(im.width, im.height), w = im.width * s, h = im.height * s;
-    g.save(); g.translate(cx * W, cy * H); if (mirror) g.scale(-1, 1); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore();
+    if (sym && im) { const [, size, mirror, rot] = sym;
+      const [cx, cy, dia] = DISC, s = size * dia * W / Math.max(im.width, im.height), w = im.width * s, h = im.height * s;
+      g.save(); g.translate(cx * W, cy * H); if (rot) g.rotate(rot * Math.PI / 180); if (mirror) g.scale(-1, 1); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); }
     const t = new THREE.CanvasTexture(cv);
     t.flipY = tex.flipY; t.encoding = tex.encoding; t.wrapS = tex.wrapS; t.wrapT = tex.wrapT; t.anisotropy = tex.anisotropy;
     return t;
