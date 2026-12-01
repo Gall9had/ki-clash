@@ -191,7 +191,6 @@ const MODELS = {
   'dbfz_goku_ssb_kaioken.glb': { char: 'GOKU', form: 'SSB KAIOKEN' },
   'dbfz_goku_ui_my_version.glb': { char: 'GOKU', form: 'UI' },
   'dbfz_ssj_goku_damaged_version.glb': { char: 'GOKU', form: 'SSJ (DAMAGED)' },
-  'dbfz_cc_goku_ssj__ssb.glb': { char: 'GOKU', form: 'SSJ / SSB' },
   'dbfz_goku_battle_suit.glb': { char: 'GOKU', form: 'BASE' },
   'dbfz_goku_battle_armored_swole.glb': { char: 'GOKU', form: 'ARMORED' },
   'dbfz_sab_goku.glb': { char: 'GOKU', form: 'BASE' },
@@ -291,7 +290,7 @@ const DEFAULT_ROSTER_BASE = { version: 1, slots: [
   { name: 'GREAT APE', defaultSkin: 0, skins: [{ name: 'DEFAULT', forms: [F('great_ape_dbsz.glb')] }] },
 ] };
 const STORE_KEY = 'kiclash.roster.v1';
-const RETIRED = [/xps_to_fbx/, 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb']; // models taken out of the game, cleared from saved rosters too
+const RETIRED = [/xps_to_fbx/, 'dbfz_cc_goku_ssj__ssb.glb', 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb']; // models taken out of the game, cleared from saved rosters too
 // new forms added to saved rosters too: [new model, the form it goes after]
 const ADDED = [['dbfz_goku_ssg.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb'], ['dbfz_goku_ssb.glb', 'dbfz_goku_ssg.glb']];
 // new costumes added to saved rosters as their own skins: [model, character it belongs to, skin name]
@@ -313,7 +312,6 @@ const ADDED_SKINS = [
   ['dbfz_goku_ssb_kaioken.glb', 'GOKU', 'EXTRA FORMS', 'SSB KAIOKEN'],
   ['dbfz_goku_ui_my_version.glb', 'GOKU', 'EXTRA FORMS', 'UI'],
   ['dbfz_ssj_goku_damaged_version.glb', 'GOKU', 'EXTRA FORMS', 'SSJ (DAMAGED)'],
-  ['dbfz_cc_goku_ssj__ssb.glb', 'GOKU', 'CAPSULE CORP SSB', 'SSJ / SSB'],
   ['dbfz_goku_battle_suit.glb', 'GOKU', 'BATTLE SUIT', 'BASE'],
   ['dbfz_goku_battle_armored_swole.glb', 'GOKU', 'BATTLE SUIT', 'ARMORED'],
   ['dbfz_sab_goku.glb', 'GOKU', 'SAB', 'BASE'],
