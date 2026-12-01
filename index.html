@@ -185,6 +185,10 @@ text-shadow:0 6px 0 #000,0 0 40px rgba(255,160,40,.8);transform:translateY(-50%)
   <div class="row">
     <div class="seg" id="stageSeg">STAGE <span class="note" id="stageNote"></span></div>
   </div>
+  <div class="row" id="costumeRow">
+    <div class="seg hidden" id="costP">YOUR COSTUME</div>
+    <div class="seg hidden" id="costE">CPU COSTUME</div>
+  </div>
   <div class="row">
     <div class="seg" id="modeSeg">MODE <button data-m="versus" class="on">VERSUS</button><button data-m="training">TRAINING</button></div>
     <div class="seg">CPU <button data-d="0">EASY</button><button data-d="1" class="on">NORMAL</button><button data-d="2">HARD</button></div>
@@ -244,6 +248,63 @@ const CHARS = [
     blast: { color: 0xff7ad9, speed: 34, dmg: 12, cd: 0.3, cost: 8, r: 0.34, homing: 2.4, burst: 5 } },
 ];
 
+// ---------------- 3D character models ----------------
+// A character with a model set can be played as its 3D model; its original stick figure stays as the CLASSIC costume.
+// forms: model per form tier (-1 = base). The stick-figure rig still runs underneath and drives the model's bones.
+const MODEL_SETS = {
+  kaito: { name: 'GOKU', costume: 'DBFZ', forms: { '-1': 'dbfz_goku_base_updated.glb', 0: 'dbfz_goku_ssj_updated.glb', 1: 'dbfz_goku_ssj_updated.glb', 2: 'dbfz_goku_ssj3_buu_saga_manga_style.glb' } },
+};
+const modelBuf = {};   // file -> Promise<ArrayBuffer>, parsed fresh for each fighter so two fighters never share bones
+function fetchModel(file) {
+  if (!modelBuf[file]) { modelBuf[file] = fetch('models/' + file).then(r => { if (!r.ok) throw new Error(file + ' ' + r.status); return r.arrayBuffer(); }); modelBuf[file].catch(() => { delete modelBuf[file]; }); }
+  return modelBuf[file];
+}
+function loadModelInstance(file) {
+  return fetchModel(file).then(buf => new Promise((res, rej) => {
+    const l = new THREE.GLTFLoader(); if (window.MeshoptDecoder) l.setMeshoptDecoder(MeshoptDecoder);
+    l.parse(buf, 'models/', g => res(g.scene), rej);
+  }));
+}
+// Find the bones that matter by the skeleton's shape (names differ per source game, and some are garbled):
+// follow the chains out to each hand and foot and pick joints by where they sit along them.
+function findRig(root) {
+  root.updateMatrixWorld(true);
+  const bones = []; root.traverse(n => { if (n.isBone) bones.push(n); });
+  const P = new Map(bones.map(b => [b, b.getWorldPosition(new V3())]));
+  const box = new THREE.Box3().setFromObject(root), H = box.max.y - box.min.y, minY = box.min.y;
+  const path = b => { const out = []; for (let n = b; n && n.isBone; n = n.parent) out.unshift(n); return out; };
+  const lca = (a, b) => { const pa = path(a), pb = path(b); let i = 0; while (i < pa.length && pa[i] === pb[i]) i++; return pa[i - 1]; };
+  const by = f => bones.reduce((a, b) => (f(b) > f(a) ? b : a));
+  const handL = by(b => P.get(b).x), handR = by(b => -P.get(b).x);
+  const low = bones.filter(b => P.get(b).y < minY + 0.12 * H);
+  const footL = low.filter(b => P.get(b).x > 0).reduce((a, b) => (P.get(b).z > P.get(a).z ? b : a), low.find(b => P.get(b).x > 0));
+  const footR = low.filter(b => P.get(b).x < 0).reduce((a, b) => (P.get(b).z > P.get(a).z ? b : a), low.find(b => P.get(b).x < 0));
+  const chest = lca(handL, handR), pelvis = lca(footL, footR);
+  const below = (top, tip) => { const p = path(tip); return p.slice(p.indexOf(top) + 1); };
+  const nearest = (chain, pt) => chain.reduce((a, b) => (P.get(b).distanceTo(pt) < P.get(a).distanceTo(pt) ? b : a));
+  const arm = tip => { const ch = below(chest, tip), cx = P.get(chest).x;
+    const sh = ch.find(b => Math.abs(P.get(b).x - cx) > 0.06 * H) || ch[0], S = P.get(sh), T = P.get(tip);
+    return { up: sh, fore: nearest(ch, S.clone().lerp(T, 0.41)), hand: nearest(ch, S.clone().lerp(T, 0.83)) }; };
+  const leg = tip => { const ch = below(pelvis, tip);
+    const th = ch.find(b => Math.abs(P.get(b).x - P.get(pelvis).x) > 0.03 * H) || ch[0];
+    const an = ch.reduce((a, b) => (Math.abs(P.get(b).y - (minY + 0.06 * H)) < Math.abs(P.get(a).y - (minY + 0.06 * H)) ? b : a));
+    return { thigh: th, shin: nearest(ch, P.get(th).clone().lerp(P.get(an), 0.5)), ankle: an }; };
+  // spine: first bone above the pelvis on the way to the chest; head: highest chain above the chest
+  // some rigs hang the legs off a root bone at the floor; the spine bone is the first one on the way up that sits above the hips
+  const legL0 = leg(footL), legR0 = leg(footR), hipY = (P.get(legL0.thigh).y + P.get(legR0.thigh).y) / 2;
+  const spinePath = below(pelvis, chest), spine = spinePath.find(b => P.get(b).y > hipY - 0.02 * H) || spinePath[0] || chest;
+  const armSet = new Set([...below(chest, handL), ...below(chest, handR)]);
+  const up = bones.filter(b => !armSet.has(b) && path(b).includes(chest) && b !== chest);
+  const top = up.length ? by(b => (up.includes(b) ? P.get(b).y : -1e9)) : chest;
+  const headChain = below(chest, top), sy = P.get(chest).y;
+  const head = headChain.length ? headChain.reduce((a, b) => (Math.abs(P.get(b).y - (sy + 0.07 * H)) < Math.abs(P.get(a).y - (sy + 0.07 * H)) ? b : a)) : chest;
+  const hipC = P.get(legL0.thigh).clone().add(P.get(legR0.thigh)).multiplyScalar(0.5);
+  const rig = { pelvis, spine, chest, head, armL: arm(handL), armR: arm(handR), legL: legL0, legR: legR0, minY, H, hipC };
+  rig.used = [spine, head, ...Object.values(rig.armL), ...Object.values(rig.armR), ...Object.values(rig.legL), ...Object.values(rig.legR)];
+  rig.rest = new Map(bones.map(b => [b, b.quaternion.clone()]));
+  return rig;
+}
+
 // ---------------- poses (joint angles, radians) ----------------
 const POSE_KEYS = ['t', 'tY', 'sLx', 'sLz', 'eL', 'sRx', 'sRz', 'eR', 'hLx', 'hLz', 'kL', 'hRx', 'hRz', 'kR'];
 const P = o => { const p = {}; for (const k of POSE_KEYS) p[k] = o[k] || 0; return p; };
@@ -277,7 +338,7 @@ const POSES = {
 };
 
 // ---------------- game state ----------------
-const game = { mode: 'versus', state: 'select', t: 0, timeScale: 1, slowT: 0, hitStop: 0, shake: 0, paused: false, pick: { p: null, e: null }, diff: 1, introT: 0, koT: 0 };
+const game = { costume: { p: 'model', e: 'model' }, mode: 'versus', state: 'select', t: 0, timeScale: 1, slowT: 0, hitStop: 0, shake: 0, paused: false, pick: { p: null, e: null }, diff: 1, introT: 0, koT: 0 };
 let player = null, enemy = null, ai = null;
 const world = {};
 
@@ -304,6 +365,7 @@ function disposeObj(o) {
   });
 }
 function removeObj(o) { if (!o) return; scene.remove(o); disposeObj(o); }
+function isUnder(n, top) { for (let x = n; x; x = x.parent) if (x === top) return true; return false; }
 
 function makeGroundTex() {
   const c = document.createElement('canvas'); c.width = c.height = 256;
@@ -566,6 +628,46 @@ class Fighter {
     this.barrier = new THREE.Mesh(GEO_SPH, glowMat(def.aura, 0.3));
     this.barrier.scale.setScalar(1.7 * def.scale); this.barrier.position.y = 0.3 * def.scale; this.barrier.visible = false;
     this.root.add(this.barrier);
+    if (def.modelSet) this.useModel(this.modelForTier());
+  }
+  // ---- 3D model: loaded async; the stick figure shows until it arrives, then hides and drives the model's bones
+  useModel(file) {
+    if (!file || this.modelFile === file) return;
+    this.modelFile = file; const want = file;
+    loadModelInstance(file).then(m => {
+      if (this.modelFile !== want || !this.root.parent) return;
+      if (this.model) { this.root.remove(this.model); disposeObj(this.model); }
+      m.traverse(n => { if (n.isMesh) { n.frustumCulled = false; (Array.isArray(n.material) ? n.material : [n.material]).forEach(mt => { if (mt.metalness > 0 && !mt.metalnessMap) mt.metalness = 0; }); } });
+      const rig = findRig(m), pel = rig.hipC, hd = rig.head.getWorldPosition(new V3());
+      const s = 2.06 / Math.max(1e-6, hd.y - rig.minY);   // feet to head as tall as the stick figure's (legs 1.0 + head 1.06)
+      const footOff = (pel.y - rig.minY) * s - 1.0;        // shorter legs than the stick figure: lift so the feet still touch the ground
+      m.scale.setScalar(s); m.position.set(-pel.x * s, -pel.y * s + footOff, -pel.z * s);
+      this.model = m; this.rig = rig; this.root.add(m);
+    }).catch(e => console.error('model', file, e));
+  }
+  modelForTier() { const ms = this.baseDef.modelSet; return ms && (ms.forms[this.formTier] || ms.forms[-1]); }
+  hideStickFigure() {
+    this.root.traverse(n => { if (n.isMesh && n !== this.barrier && !(this.model && isUnder(n, this.model))) n.visible = false; });
+  }
+  retarget() {
+    const r = this.rig, q = new THREE.Quaternion(), qa = new THREE.Quaternion(), a = new V3(), b = new V3(), c = new V3(), d2 = new V3();
+    for (const bn of r.used) bn.quaternion.copy(r.rest.get(bn));
+    this.model.updateMatrixWorld(true);
+    const setWorld = (bn, wq) => { bn.parent.getWorldQuaternion(qa).invert(); bn.quaternion.copy(qa.multiply(wq)); bn.updateMatrixWorld(true); };
+    // whole-segment rotation: the stick figure's torso / head rotation, relative to the fighter, applied to the model's bone
+    const turn = (bn, local) => { const rq = this.root.getWorldQuaternion(new THREE.Quaternion()); const delta = rq.clone().multiply(local).multiply(rq.clone().invert());
+      setWorld(bn, delta.multiply(bn.getWorldQuaternion(new THREE.Quaternion()))); };
+    // aim: rotate a bone so the direction to its child joint matches the stick figure's segment
+    const aim = (bn, child, from, to) => { bn.getWorldPosition(a); child.getWorldPosition(b); c.subVectors(b, a).normalize();
+      d2.subVectors(to, from).normalize(); if (c.lengthSq() < 1e-8 || d2.lengthSq() < 1e-8) return;
+      q.setFromUnitVectors(c, d2); setWorld(bn, q.multiply(bn.getWorldQuaternion(new THREE.Quaternion()))); };
+    const wp = (o, y = 0) => o.localToWorld(new V3(0, y, 0));
+    turn(r.spine, this.torso.quaternion);
+    if (r.head !== r.chest) turn(r.head, this.head.quaternion);
+    for (const [arm, s, e, f] of [[r.armL, this.sL, this.eL, this.fistL], [r.armR, this.sR, this.eR, this.fistR]]) {
+      aim(arm.up, arm.fore, wp(s), wp(e)); aim(arm.fore, arm.hand, wp(e), wp(f)); }
+    for (const [leg, h, k] of [[r.legL, this.hL, this.kL], [r.legR, this.hR, this.kR]]) {
+      aim(leg.thigh, leg.shin, wp(h), wp(k)); aim(leg.shin, leg.ankle, wp(k), wp(k, -0.5)); }
   }
   get hitR() { return 0.75 * this.def.scale; }
   get center() { return this._c.set(this.pos.x, this.pos.y + 0.35 * this.def.scale, this.pos.z); }
@@ -917,6 +1019,7 @@ class Fighter {
     this.applyBodyTones();
     this.setLook(F.color && !this.baseDef.mirror ? F.color : this.baseDef.color, F.hair ?? this.baseDef.hair, F.aura, !F.noGlow, F.accent);
     this.eyeMat.color.setHex(F.eyes || this.baseDef.eyes || 0x111111);
+    if (this.baseDef.modelSet) this.useModel(this.modelForTier());
   }
   revertForm() {
     if (!this.form) return;
@@ -925,6 +1028,7 @@ class Fighter {
     this.applyBodyTones();
     this.eyeMat.color.setHex(this.baseDef.eyes || 0x111111);
     this.setLook(this.baseDef.color, this.baseDef.hair, this.baseDef.aura, false);
+    if (this.baseDef.modelSet) this.useModel(this.modelForTier());
     fxFlash(this.center, 0xffffff, 1.6, 0.25); popText(this.center, 'POWERED DOWN', '#aab3c8', 14);
   }
   setLook(color, hair, aura, glow, accent) {
@@ -1248,6 +1352,7 @@ class Fighter {
       r.position.y += Math.sin(game.t * 2 + (this.isPlayer ? 0 : 1.7)) * 0.07;
     r.rotation.set(this.pitch, this.yaw, this.roll);
     r.visible = !this.hidden;
+    if (this.model) { this.hideStickFigure(); r.updateMatrixWorld(true); this.retarget(); }
     const formGlow = (this.form && this.baseDef.id !== 'nyx') ? 0.16 : 0;   // Nyx's forms suppress power rather than raise it
     this.auraV += (Math.max(this.auraTarget, formGlow) - this.auraV) * damp(10, dt);
     const pulse = 1 + Math.sin(game.t * 22) * 0.06;
@@ -3005,10 +3110,15 @@ function clearMatch() {
   pops.forEach(p => p.el.remove()); pops.length = 0;
   player = enemy = ai = null;
 }
+// a character's def as picked: with a model set (3D costume) or as its classic stick figure
+function pickedDef(i, side) {
+  const c = CHARS[i], ms = MODEL_SETS[c.id];
+  return ms && game.costume[side] === 'model' ? Object.assign({}, c, { modelSet: ms, name: ms.name }) : c;
+}
 function startMatch() {
   clearMatch();
-  const pd = CHARS[game.pick.p];
-  let ed = CHARS[game.pick.e];
+  const pd = pickedDef(game.pick.p, 'p');
+  let ed = pickedDef(game.pick.e, 'e');
   if (game.pick.e === game.pick.p) ed = Object.assign({}, ed, { color: 0x6b6f86, name: ed.name + ' 2P', mirror: true });
   player = new Fighter(pd, true); enemy = new Fighter(ed, false);
   player.opp = enemy; enemy.opp = player;
@@ -3082,7 +3192,18 @@ function refreshSelect() {
   [...cardsEl.children].forEach((el, i) => { el.classList.toggle('p1', pk.p === i); el.classList.toggle('cpu', pk.e === i); });
   $('stepTxt').innerHTML = pk.p === null ? 'Choose <b>your fighter</b>'
     : pk.e === null ? `Now pick ${game.mode === 'training' ? 'a <i>training dummy</i>' : 'an <i>opponent</i>'} <span>(or hit ${game.mode === 'training' ? 'TRAIN' : 'FIGHT'} for a random one)</span>`
-    : `<b>${CHARS[pk.p].name}</b> vs <i>${CHARS[pk.e].name}</i> <span>(click a card to start over)</span>`;
+    : `<b>${pickedDef(pk.p, 'p').name}</b> vs <i>${pickedDef(pk.e, 'e').name}</i> <span>(click a card to start over)</span>`;
+  // costume pickers for characters that have a 3D model
+  for (const [side, id] of [['p', 'costP'], ['e', 'costE']]) {
+    const i = pk[side], ms = i !== null && MODEL_SETS[CHARS[i].id], el = $(id);
+    el.classList.toggle('hidden', !ms);
+    if (ms) {
+      el.innerHTML = (side === 'p' ? 'YOUR ' : 'CPU ') + ms.name + ' ' + [['model', ms.costume], ['classic', 'CLASSIC (' + CHARS[i].name + ')']]
+        .map(([k, l]) => `<button data-c="${k}" class="${game.costume[side] === k ? 'on' : ''}">${l}</button>`).join('');
+      el.querySelectorAll('button').forEach(b => b.onclick = () => { game.costume[side] = b.dataset.c; refreshSelect(); });
+      if (game.costume[side] === 'model') Object.values(ms.forms).forEach(f => fetchModel(f).catch(() => {}));   // warm the cache
+    }
+  }
   $('startBtn').disabled = pk.p === null || !!stageLoading;
   $('startBtn').textContent = game.mode === 'training' ? 'TRAIN!' : 'FIGHT!';
 }
