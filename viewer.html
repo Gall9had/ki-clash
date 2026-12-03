@@ -183,7 +183,6 @@ const MODELS = {
   'dbfz_goku_daima_ssj.glb': { char: 'GOKU', form: 'SUPER SAIYAN' },
   'dbfz_goku_daima_ssj3.glb': { char: 'GOKU', form: 'SSJ3' },
   'dbfz_goku_saiyan_saga_v2.glb': { char: 'GOKU', form: 'BASE' },
-  'dbfz_goku_ssj3_standard.glb': { char: 'GOKU', form: 'SSJ3 (STANDARD)' },
   'dbfz_goku_black_base.glb': { char: 'GOKU BLACK', form: 'BASE' },
   'dbfz_gohan_adult_base.glb': { char: 'GOHAN', form: 'BASE' },
   'bt3_goku_end.glb': { char: 'GOKU', form: 'BASE' },
@@ -207,7 +206,6 @@ const MODELS = {
   'bt3_teen_gohan_hd_armor_damaged.glb': { char: 'GOHAN', form: 'BASE' },
   'bt3_teen_gohan_hd_armor_damaged_ssj.glb': { char: 'GOHAN', form: 'SUPER SAIYAN' },
   'bt3_vegeta.glb': { char: 'VEGETA', form: 'BASE' },
-  'dbxv2_ssj4_goku_daima.glb': { char: 'GOKU', form: 'SSJ4 (XV2)' },
   'dbfz_goku_whis_gi_outfit.glb': { char: 'GOKU', form: 'BASE' },
   'dbfz_ssj_goku_whis_gi_outfit.glb': { char: 'GOKU', form: 'SUPER SAIYAN' },
   'dbfz_ssj3_goku_whis_gi_outfit.glb': { char: 'GOKU', form: 'SSJ3' },
@@ -215,23 +213,11 @@ const MODELS = {
   'dbfz_ssb_goku_whis_gi.glb': { char: 'GOKU', form: 'SSB' },
   'dbfz_ui_goku_whis_gi_outfit.glb': { char: 'GOKU', form: 'UI SIGN' },
   'dbfz_mui_goku_whis_gi_outfit.glb': { char: 'GOKU', form: 'MUI' },
-  'dbfz_goku_ssg_toyotaro.glb': { char: 'GOKU', form: 'SSG (TOYOTARO)' },
-  'dbfz_goku_ssb_vanilla_style.glb': { char: 'GOKU', form: 'SSB (VANILLA)' },
   'dbfz_goku_ui_my_version.glb': { char: 'GOKU', form: 'UI' },
-  'dbfz_ssj_goku_damaged_version.glb': { char: 'GOKU', form: 'SSJ (DAMAGED)' },
   'dbfz_goku_battle_suit.glb': { char: 'GOKU', form: 'BASE' },
-  'dbfz_goku_battle_armored_swole.glb': { char: 'GOKU', form: 'ARMORED' },
   'dbfz_sab_goku.glb': { char: 'GOKU', form: 'BASE' },
   'gt_goku_dbfz.glb': { char: 'GOKU', form: 'BASE' },
   'dbfz_xeno_goku.glb': { char: 'GOKU', form: 'BASE' },
-  'dbxv2_goku_damaged1.glb': { char: 'GOKU', form: 'DAMAGED' },
-  'dbxv2_goku_damaged1_ssj.glb': { char: 'GOKU', form: 'DAMAGED SSJ' },
-  'dbxv2_goku_damaged2.glb': { char: 'GOKU', form: 'DAMAGED 2' },
-  'dbxv2_goku_damaged2_ssj.glb': { char: 'GOKU', form: 'DAMAGED 2 SSJ' },
-  'dbxv2_goku_damaged3.glb': { char: 'GOKU', form: 'DAMAGED 3' },
-  'dbxv2_goku_damaged_ssj3.glb': { char: 'GOKU', form: 'DAMAGED SSJ3' },
-  'dbxv2_goku_damaged_blue.glb': { char: 'GOKU', form: 'DAMAGED SSB' },
-  'goku_super_saiyan_3__dragon_ball_sparking_zero.glb': { char: 'GOKU', form: 'SSJ3' },
   'dbfz_vegeta_updated.glb': { char: 'VEGETA', form: 'BASE' },
   'dbfz_ssj_vegeta.glb': { char: 'VEGETA', form: 'SUPER SAIYAN' },
   'dbfz_ssj3_vegeta_updated.glb': { char: 'VEGETA', form: 'SSJ3' },
@@ -326,7 +312,10 @@ const DEFAULT_ROSTER_BASE = { version: 1, slots: [
   { name: 'GREAT APE', defaultSkin: 0, skins: [{ name: 'DEFAULT', forms: [F('great_ape_dbsz.glb')] }] },
 ] };
 const STORE_KEY = 'kiclash.roster.v1';
-const RETIRED = [/xps_to_fbx/, 'dbfz_cc_goku_ssj__ssb.glb', 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb', 'bt3_teen_gohan_hd.glb', 'bt3_teen_gohan_hd_ssj.glb', 'dbfz_teen_gohan_ssj2_no_cape.glb', 'dbxv2_bardock_base__ssj.glb', 'dbxv2_bardock_damaged_base__ssj.glb', 'dbfz_goku_ssb_kaioken.glb', /^dbfz_cc_goku_/]; // (Capsule Corp Goku is now a costume of the DBFZ skin, not a skin of its own) // models taken out of the game, cleared from saved rosters too
+const RETIRED = [/xps_to_fbx/, 'dbfz_cc_goku_ssj__ssb.glb', 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb', 'bt3_teen_gohan_hd.glb', 'bt3_teen_gohan_hd_ssj.glb', 'dbfz_teen_gohan_ssj2_no_cape.glb', 'dbxv2_bardock_base__ssj.glb', 'dbxv2_bardock_damaged_base__ssj.glb', 'dbfz_goku_ssb_kaioken.glb', /^dbfz_cc_goku_/,
+  // Goku trimmed: Xenoverse, Sparking Zero and most extra forms gone; Daima, Battle Suit, SAB, GT, Xeno and BT3 early are costumes now
+  'dbxv2_ssj4_goku_daima.glb', 'dbxv2_goku_damaged1.glb', 'dbxv2_goku_damaged1_ssj.glb', 'dbxv2_goku_damaged2.glb', 'dbxv2_goku_damaged2_ssj.glb', 'dbxv2_goku_damaged3.glb', 'dbxv2_goku_damaged_ssj3.glb', 'dbxv2_goku_damaged_blue.glb', 'goku_super_saiyan_3__dragon_ball_sparking_zero.glb', 'dbfz_goku_ssg_toyotaro.glb', 'dbfz_goku_ssb_vanilla_style.glb', 'dbfz_ssj_goku_damaged_version.glb', 'dbfz_goku_ssj3_standard.glb', 'dbfz_goku_battle_armored_swole.glb', 'dbfz_goku_daima_base.glb', 'dbfz_goku_daima_ssj.glb', 'dbfz_goku_daima_ssj3.glb', 'dbfz_goku_ssj4_daima.glb', 'dbfz_goku_battle_suit.glb', 'dbfz_sab_goku.glb', 'gt_goku_dbfz.glb', 'dbfz_xeno_goku.glb', 'bt3_goku_early.glb']; // (Capsule Corp Goku is now a costume of the DBFZ skin, not a skin of its own) // models taken out of the game, cleared from saved rosters too
+const NEW_COSTUMES = ['battle', 'sab', 'daima', 'gt', 'xeno', 'bt3end', 'bt3early'];
 // new forms added to saved rosters too: [new model, the form it goes after]
 const ADDED = [['dbfz_goku_ssg.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb'], ['dbfz_goku_ssb.glb', 'dbfz_goku_ssg.glb'], ['dbfz_goku_ssbk.glb', 'dbfz_goku_ssb.glb']];
 // new costumes added to saved rosters as their own skins: [model, character it belongs to, skin name]
@@ -334,11 +323,6 @@ const ADDED = [['dbfz_goku_ssg.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb'],
 const ADDED_SKINS = [
   ['dbfz_goku_ssj4.glb', 'GOKU', 'SSJ4', 'SSJ4'],
   ['dbfz_goku_ssj4_golden.glb', 'GOKU', 'SSJ4', 'GOLDEN SSJ4'],
-  ['dbfz_goku_daima_base.glb', 'GOKU', 'DAIMA', 'BASE'],
-  ['dbfz_goku_daima_ssj.glb', 'GOKU', 'DAIMA', 'SUPER SAIYAN'],
-  ['dbfz_goku_daima_ssj3.glb', 'GOKU', 'DAIMA', 'SSJ3'],
-  ['dbfz_goku_ssj4_daima.glb', 'GOKU', 'DAIMA', 'SSJ4'],
-  ['dbxv2_ssj4_goku_daima.glb', 'GOKU', 'DAIMA', 'SSJ4 (XV2)'],
   ['dbfz_goku_whis_gi_outfit.glb', 'GOKU', 'WHIS GI', 'BASE'],
   ['dbfz_ssj_goku_whis_gi_outfit.glb', 'GOKU', 'WHIS GI', 'SUPER SAIYAN'],
   ['dbfz_ssj3_goku_whis_gi_outfit.glb', 'GOKU', 'WHIS GI', 'SSJ3'],
@@ -346,25 +330,8 @@ const ADDED_SKINS = [
   ['dbfz_ssb_goku_whis_gi.glb', 'GOKU', 'WHIS GI', 'SSB'],
   ['dbfz_ui_goku_whis_gi_outfit.glb', 'GOKU', 'WHIS GI', 'UI SIGN'],
   ['dbfz_mui_goku_whis_gi_outfit.glb', 'GOKU', 'WHIS GI', 'MUI'],
-  ['dbfz_goku_ssg_toyotaro.glb', 'GOKU', 'EXTRA FORMS', 'SSG (TOYOTARO)'],
-  ['dbfz_goku_ssb_vanilla_style.glb', 'GOKU', 'EXTRA FORMS', 'SSB (VANILLA)'],
   ['dbfz_goku_ui_my_version.glb', 'GOKU', 'EXTRA FORMS', 'UI'],
-  ['dbfz_ssj_goku_damaged_version.glb', 'GOKU', 'EXTRA FORMS', 'SSJ (DAMAGED)'],
-  ['dbfz_goku_ssj3_standard.glb', 'GOKU', 'EXTRA FORMS', 'SSJ3 (STANDARD)'],
   ['dbfz_goku_saiyan_saga_v2.glb', 'GOKU', 'SAIYAN SAGA', 'BASE'],
-  ['dbfz_goku_battle_suit.glb', 'GOKU', 'BATTLE SUIT', 'BASE'],
-  ['dbfz_goku_battle_armored_swole.glb', 'GOKU', 'BATTLE SUIT', 'ARMORED'],
-  ['dbfz_sab_goku.glb', 'GOKU', 'SAB', 'BASE'],
-  ['gt_goku_dbfz.glb', 'GOKU', 'GT', 'BASE'],
-  ['dbfz_xeno_goku.glb', 'GOKU', 'XENO', 'BASE'],
-  ['dbxv2_goku_damaged1.glb', 'GOKU', 'XENOVERSE', 'DAMAGED'],
-  ['dbxv2_goku_damaged1_ssj.glb', 'GOKU', 'XENOVERSE', 'DAMAGED SSJ'],
-  ['dbxv2_goku_damaged2.glb', 'GOKU', 'XENOVERSE', 'DAMAGED 2'],
-  ['dbxv2_goku_damaged2_ssj.glb', 'GOKU', 'XENOVERSE', 'DAMAGED 2 SSJ'],
-  ['dbxv2_goku_damaged3.glb', 'GOKU', 'XENOVERSE', 'DAMAGED 3'],
-  ['dbxv2_goku_damaged_ssj3.glb', 'GOKU', 'XENOVERSE', 'DAMAGED SSJ3'],
-  ['dbxv2_goku_damaged_blue.glb', 'GOKU', 'XENOVERSE', 'DAMAGED SSB'],
-  ['goku_super_saiyan_3__dragon_ball_sparking_zero.glb', 'GOKU', 'SPARKING ZERO', 'SSJ3'],
   ['dbfz_vegeta_updated.glb', 'VEGETA', 'DBFZ', 'BASE'],
   ['dbfz_ssj_vegeta.glb', 'VEGETA', 'DBFZ', 'SUPER SAIYAN'],
   ['dbfz_ssj3_vegeta_updated.glb', 'VEGETA', 'DBFZ', 'SSJ3'],
@@ -438,7 +405,6 @@ const ADDED_SKINS = [
   // Budokai Tenkaichi 3: the old PS2 look, on purpose
   ['bt3_goku_end.glb', 'GOKU', 'BT3', 'BASE'],
   ['bt3_goku_end_ssj.glb', 'GOKU', 'BT3', 'SUPER SAIYAN'],
-  ['bt3_goku_early.glb', 'GOKU', 'BT3 EARLY', 'BASE'],
   ['bt3_teen_gohan.glb', 'GOHAN', 'BT3 TEEN', 'BASE'],
   ['bt3_teen_gohan_hd_cell.glb', 'GOHAN', 'BT3 CELL GAMES', 'BASE'],
   ['bt3_teen_gohan_hd_cell_ssj.glb', 'GOHAN', 'BT3 CELL GAMES', 'SUPER SAIYAN'],
@@ -484,12 +450,18 @@ const COSTUMES = {
       // gi: a whole texture sheet whose gi area replaces the form's; disc: colour to fill the emblem circles first
       { id: 'goku', name: 'GOKU', chest: ['goku_kanji.png', 0.82], back: ['goku_kanji.png', 0.82] },
       { id: 'saiyan', name: 'SAIYAN SAGA', chest: ['kame.png', 0.78], back: ['king_kai.png', 1.0] },
-      // swap: a costume that is its own set of models, one per form, loaded in place of the form's model
-      { id: 'cc', name: 'CAPSULE CORP', swap: { 'dbfz_goku_base_updated.glb': 'dbfz_cc_goku_base.glb', 'dbfz_goku_partial_ssj.glb': 'dbfz_cc_goku_partial.glb',
-        'dbfz_goku_ssj_updated.glb': 'dbfz_cc_goku_ssj.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb': 'dbfz_cc_goku_ssj3.glb', 'dbfz_goku_ssg.glb': 'dbfz_cc_goku_ssg.glb',
-        'dbfz_goku_ssb.glb': 'dbfz_cc_goku_ssb.glb', 'dbfz_goku_ssbk.glb': 'dbfz_cc_goku_ssbk.glb' } },
+      // forms: a costume that is its own set of models, [form name, model] in order; it replaces the skin's forms while it's picked
+      { id: 'cc', name: 'CAPSULE CORP', forms: [['BASE', 'dbfz_cc_goku_base.glb'], ['PARTIAL SSJ', 'dbfz_cc_goku_partial.glb'], ['SUPER SAIYAN', 'dbfz_cc_goku_ssj.glb'],
+        ['SSJ3', 'dbfz_cc_goku_ssj3.glb'], ['SSG', 'dbfz_cc_goku_ssg.glb'], ['SSB', 'dbfz_cc_goku_ssb.glb'], ['SSB KAIOKEN', 'dbfz_cc_goku_ssbk.glb']] },
+      { id: 'battle', name: 'BATTLE SUIT', forms: [['BASE', 'dbfz_goku_battle_suit.glb']] },
+      { id: 'sab', name: 'SAB', forms: [['BASE', 'dbfz_sab_goku.glb']] },
+      { id: 'daima', name: 'DAIMA', forms: [['BASE', 'dbfz_goku_daima_base.glb'], ['SUPER SAIYAN', 'dbfz_goku_daima_ssj.glb'], ['SSJ3', 'dbfz_goku_daima_ssj3.glb'], ['SSJ4', 'dbfz_goku_ssj4_daima.glb']] },
+      { id: 'gt', name: 'GT', forms: [['BASE', 'gt_goku_dbfz.glb'], ['SSJ4', 'dbfz_goku_ssj4.glb']] },
+      { id: 'xeno', name: 'XENO', forms: [['BASE', 'dbfz_xeno_goku.glb']] },
     ],
   },
+  // BT3 Goku: the end-of-Z look with its own forms, the early look as a costume
+  bt3goku: { forms: ['bt3_goku_end.glb', 'bt3_goku_end_ssj.glb'], list: [{ id: 'bt3end', name: 'BT3' }, { id: 'bt3early', name: 'EARLY', forms: [['BASE', 'bt3_goku_early.glb']] }] },
 };
 const familyOf = file => Object.keys(COSTUMES).find(k => COSTUMES[k].forms.includes(file));
 const HEIGHT = 1.8, HEAD_FRAC = 0.8; // models are sized so their eye/head bone sits at HEAD_FRAC of HEIGHT (or of MODELS height)
@@ -514,6 +486,8 @@ function dropRetired(r) {
   r.slots = r.slots.filter(s => s.skins.length);
   for (const s of r.slots) if (RENAMED[s.name] && s.skins.some(k => k.forms.some(f => /gohan_black/.test(f.file)))) s.name = RENAMED[s.name];
   const used = new Set(r.slots.flatMap(s => s.skins.flatMap(k => k.forms.map(f => f.file))));
+  // costumes that came after a slot's costume list was saved start switched on
+  for (const s of r.slots) if (s.costumes && (s.costumesV || 1) < 2) { for (const id of NEW_COSTUMES) if (!s.costumes.includes(id)) s.costumes.push(id); s.costumesV = 2; }
   for (const [file, after] of ADDED) {
     if (used.has(file)) continue;
     for (const s of r.slots) for (const k of s.skins) {
@@ -546,7 +520,8 @@ function findFile(file) {
   return null;
 }
 const usedFiles = () => new Set(roster.slots.flatMap(s => s.skins.flatMap(k => k.forms.map(f => f.file))));
-const unassigned = () => { const u = usedFiles(); return Object.keys(MODELS).filter(f => !u.has(f)); };
+const costumeFiles = () => new Set(Object.values(COSTUMES).flatMap(F => F.list.flatMap(c => (c.forms || []).map(f => f[1]))));
+const unassigned = () => { const u = usedFiles(), cf = costumeFiles(); return Object.keys(MODELS).filter(f => !u.has(f) && !cf.has(f)); };
 const defaultSkin = slot => slot.skins[slot.defaultSkin] || slot.skins[0];
 const iconFile = slot => { const k = defaultSkin(slot); return k && k.forms[0] && k.forms[0].file; };
 
@@ -690,7 +665,7 @@ function loadImage(dir, name) {
 const costumeTex = {};
 // paint costume c onto the form's sheet; materials that use the sheet (colour or glow) get the painted copy
 async function applyCostume(root, file, fam, c) {
-  const F = COSTUMES[fam];
+  const F = COSTUMES[fam]; if (!F.sheet) return;
   if (!root.userData.sheet) {
     let tex = null; root.traverse(n => { if (!tex && n.isMesh && n.material.name === F.sheet) tex = n.material.map; });
     if (!tex) return;
@@ -731,9 +706,15 @@ function paintSheet(tex, c, sym, im, gi) {
     return t;
   }
 }
+// the costume form to show for roster form `file`: the one picked in the form row, else the one with the same name, else the first
+function cosForm(file, cos) {
+  if (!cos || !cos.forms) return null;
+  const at = findFile(file), want = view.cpick || (at ? at.form.name : '');
+  return cos.forms.find(f => f[0] === want) || cos.forms.find(f => at && f[0] === at.form.name) || cos.forms[0];
+}
 const costumeFor = fam => { const id = view.costume[fam]; return COSTUMES[fam].list.find(c => c.id === id) || COSTUMES[fam].list[0]; };
 // costumes this character slot offers (all of them unless the slot lists some)
-const slotCostumes = (slot, fam) => COSTUMES[fam].list.filter(c => !slot || !slot.costumes || slot.costumes.includes(c.id));
+const slotCostumes = (slot, fam) => { const l = COSTUMES[fam].list.filter(c => !slot || !slot.costumes || slot.costumes.includes(c.id)); return l.length ? l : COSTUMES[fam].list; };
 
 // Box3.setFromObject ignores skinning, and these models are skinned, so measure the posed vertices
 const _v = new V3();
@@ -840,7 +821,7 @@ function updateIcons() {
 }
 
 // ---------------- view state ----------------
-const view = { costume: {}, file: null, model: null, acc: null, showAcc: false, studio: false, wire: false, token: 0, fitted: null };
+const view = { costume: {}, cpick: null, cform: null, src: null, file: null, model: null, acc: null, showAcc: false, studio: false, wire: false, token: 0, fitted: null };
 function setTool(id, on) { const b = $(id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
 function applyWire(root) {
   root.traverse(n => { if (n.isMesh) (Array.isArray(n.material) ? n.material : [n.material]).forEach(m => { m.wireframe = view.wire; }); });
@@ -857,7 +838,8 @@ function frameCamera(height) {
 }
 function titleFor(file) {
   const at = findFile(file);
-  if (at) return { top: at.slot.name, sub: `${at.skin.name} · ${at.form.name}` };
+  if (at) { const c = familyOf(file) && costumeFor(familyOf(file));
+    return { top: at.slot.name, sub: `${at.skin.name} · ${c && c.forms && view.cform ? c.name + ' · ' + view.cform : at.form.name}` }; }
   const m = MODELS[file] || { char: file, form: '' };
   return { top: m.char, sub: `${m.form} · NOT ON THE ROSTER` };
 }
@@ -877,8 +859,9 @@ async function show(file, keepCamera) {
   let gltf, accGltf = null;
   const fam = familyOf(file);
   if (fam) { const at = findFile(file), allowed = slotCostumes(at && at.slot, fam); if (!allowed.includes(costumeFor(fam))) view.costume[fam] = allowed[0] && allowed[0].id; }
-  const cos = fam && costumeFor(fam), src = (cos && cos.swap && cos.swap[file]) || file;
-  view.src = src;
+  const cos = fam && costumeFor(fam), cf = cosForm(file, cos);
+  const src = cf ? cf[1] : file;
+  view.src = src; view.cform = cf ? cf[0] : null; refreshTitle(); renderPick();
   try {
     gltf = await loadModel(src);
     if (accFile) accGltf = await loadModel(accFile).catch(() => null);
@@ -891,7 +874,7 @@ async function show(file, keepCamera) {
       : `Couldn't load ${esc(src)} from GitHub. The ki-clash repo is private, or you're offline, so pick the folder with your models on this computer instead.<br><button class="tool" data-local>LOAD MODELS</button>`;
     return;
   }
-  if (cos && !cos.swap) await applyCostume(gltf.scene, file, fam, cos).catch(e => console.error(e));
+  if (cos && !cos.forms) await applyCostume(gltf.scene, file, fam, cos).catch(e => console.error(e));
   if (token !== view.token) return;
   if (view.model) scene.remove(view.model);
   if (view.acc) scene.remove(view.acc);
@@ -933,8 +916,8 @@ function renderEditor() {
           <input class="name kname" data-si="${si}" data-ki="${ki}" value="${esc(skin.name)}" aria-label="Skin name"><button class="x" data-del-skin="${si}:${ki}" title="Remove this skin (its models go to Unassigned)">×</button></div>
           <div class="forms" data-drop="form" data-si="${si}" data-ki="${ki}">${skin.forms.map(chipHTML).join('')}</div>
         </div>`).join('')}
-        ${(() => { const fam = slot.skins.flatMap(k => k.forms).map(f => familyOf(f.file)).find(Boolean); if (!fam) return '';
-          return `<div class="crow">COSTUMES ${COSTUMES[fam].list.map(c => `<button class="ctog${!slot.costumes || slot.costumes.includes(c.id) ? ' on' : ''}" data-ctog="${si}:${c.id}:${fam}" aria-pressed="${!slot.costumes || slot.costumes.includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>`; })()}
+        ${[...new Set(slot.skins.flatMap(k => k.forms).map(f => familyOf(f.file)).filter(Boolean))].map(fam => {
+          return `<div class="crow">COSTUMES ${COSTUMES[fam].list.map(c => `<button class="ctog${!slot.costumes || slot.costumes.includes(c.id) ? ' on' : ''}" data-ctog="${si}:${c.id}:${fam}" aria-pressed="${!slot.costumes || slot.costumes.includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>`; }).join('')}
         <div class="drop" data-drop="skin" data-si="${si}">+ drop here for a new skin</div>
       </div>`;
     }).join('')
@@ -945,14 +928,15 @@ function renderEditor() {
 
 $('editor').addEventListener('click', e => {
   const chip = e.target.closest('.chip');
-  if (chip) { show(chip.dataset.file, true); return; }
+  if (chip) { view.cpick = null; show(chip.dataset.file, true); return; }
   const ct = e.target.closest('[data-ctog]');
   if (ct) {
     const [si, id, fam] = ct.dataset.ctog.split(':'), slot = roster.slots[+si];
-    const on = new Set(slot.costumes || COSTUMES[fam].list.map(c => c.id));
-    if (on.has(id)) { if (on.size > 1) on.delete(id); } else on.add(id);
-    slot.costumes = COSTUMES[fam].list.map(c => c.id).filter(x => on.has(x));
-    if (slot.costumes.length === COSTUMES[fam].list.length) delete slot.costumes;
+    const all = Object.values(COSTUMES).flatMap(F => F.list.map(c => c.id)), mine = COSTUMES[fam].list.map(c => c.id);
+    const on = new Set(slot.costumes || all);
+    if (on.has(id)) { if (mine.filter(x => on.has(x)).length > 1) on.delete(id); } else on.add(id);   // each family keeps at least one
+    slot.costumes = all.filter(x => on.has(x));
+    if (slot.costumes.length === all.length) delete slot.costumes;
     changed(); if (view.file && familyOf(view.file) === fam) show(view.file, true); return;
   }
   const star = e.target.closest('[data-star]');
@@ -1026,24 +1010,33 @@ function renderPick() {
     || '<span class="help">No characters on the roster.</span>';
   $('skinRow').innerHTML = cur && cur.skins.length > 1 ? '<span class="lbl">SKIN</span>' + cur.skins.map((k, ki) =>
     `<button class="tool${k === at.skin ? ' on' : ''}" data-skin="${ki}">${ki === cur.defaultSkin ? '★ ' : ''}${esc(k.name)}</button>`).join('') : '';
-  $('formRow').innerHTML = at && at.skin.forms.length > 1 ? '<span class="lbl">FORM</span>' + at.skin.forms.map((f, i) =>
+  const fam = view.file && familyOf(view.file), cs = fam ? slotCostumes(cur, fam) : [], cc = fam && costumeFor(fam);
+  $('formRow').innerHTML = cc && cc.forms ? (cc.forms.length > 1 ? '<span class="lbl">FORM</span>' + cc.forms.map(f =>
+    `<button class="tool${f[0] === view.cform ? ' on' : ''}" data-cform="${esc(f[0])}">${esc(f[0])}</button>`).join('') : '')
+    : at && at.skin.forms.length > 1 ? '<span class="lbl">FORM</span>' + at.skin.forms.map((f, i) =>
     `<button class="tool${f.file === view.file ? ' on' : ''}" data-file="${esc(f.file)}">${esc(f.name)}</button>`).join('') : '';
-  const fam = view.file && familyOf(view.file), cs = fam ? slotCostumes(cur, fam) : [];
   $('costumeRow').innerHTML = cs.length > 1 ? '<span class="lbl">COSTUME</span>' + cs.map(c =>
     `<button class="tool${c === costumeFor(fam) ? ' on' : ''}" data-costume="${c.id}">${esc(c.name)}</button>`).join('') : '';
   resize();
 }
 $('tiles').addEventListener('click', e => {
   const t = e.target.closest('.tile'); if (!t) return;
-  const f = iconFile(roster.slots[+t.dataset.si]); if (f) show(f, true);
+  view.cpick = null; const f = iconFile(roster.slots[+t.dataset.si]); if (f) show(f, true);
 });
 $('skinRow').addEventListener('click', e => {
   const b = e.target.closest('[data-skin]'); const cur = currentSlot(); if (!b || !cur) return;
-  show(cur.skins[+b.dataset.skin].forms[0].file, true);
+  view.cpick = null; show(cur.skins[+b.dataset.skin].forms[0].file, true);
 });
-$('formRow').addEventListener('click', e => { const b = e.target.closest('[data-file]'); if (b) show(b.dataset.file, true); });
+$('formRow').addEventListener('click', e => {
+  const b = e.target.closest('[data-file]'); if (b) { view.cpick = null; show(b.dataset.file, true); return; }
+  // a costume form: remember it, and sit on the skin's form of the same name so the other costumes follow
+  const c = e.target.closest('[data-cform]'), at = view.file && findFile(view.file); if (!c || !at) return;
+  view.cpick = c.dataset.cform; const same = at.skin.forms.find(f => f.name === view.cpick);
+  show(same ? same.file : view.file, true);
+});
 $('costumeRow').addEventListener('click', e => {
   const b = e.target.closest('[data-costume]'), fam = view.file && familyOf(view.file); if (!b || !fam) return;
+  view.cpick = view.cform || (findFile(view.file) || {}).form?.name || null; // keep the form shown, where the new costume has it
   view.costume[fam] = b.dataset.costume; show(view.file, true);
 });
 $('tiles').addEventListener('dragstart', e => {
