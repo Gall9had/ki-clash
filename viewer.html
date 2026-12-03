@@ -162,6 +162,7 @@ const MODELS = {
   'dbfz_goku_ssj3_buu_saga_manga_style.glb': { char: 'GOKU', form: 'SSJ3' },
   'dbfz_goku_ssg.glb': { char: 'GOKU', form: 'SSG' },
   'dbfz_goku_ssb.glb': { char: 'GOKU', form: 'SSB' },
+  'dbfz_goku_ssbk.glb': { char: 'GOKU', form: 'SSB KAIOKEN' }, // our SSB recoloured to the Kaioken colours
   'dbsz_-_vegeta_whis_armor_base.glb': { char: 'VEGETA', form: 'BASE' },
   'dbsz_-_vegeta_whis_armor_ss.glb': { char: 'VEGETA', form: 'SUPER SAIYAN' },
   'dbsz_-_vegeta_whis_armor_ssg.glb': { char: 'VEGETA', form: 'SSG' },
@@ -216,7 +217,6 @@ const MODELS = {
   'dbfz_mui_goku_whis_gi_outfit.glb': { char: 'GOKU', form: 'MUI' },
   'dbfz_goku_ssg_toyotaro.glb': { char: 'GOKU', form: 'SSG (TOYOTARO)' },
   'dbfz_goku_ssb_vanilla_style.glb': { char: 'GOKU', form: 'SSB (VANILLA)' },
-  'dbfz_goku_ssb_kaioken.glb': { char: 'GOKU', form: 'SSB KAIOKEN' },
   'dbfz_goku_ui_my_version.glb': { char: 'GOKU', form: 'UI' },
   'dbfz_ssj_goku_damaged_version.glb': { char: 'GOKU', form: 'SSJ (DAMAGED)' },
   'dbfz_goku_battle_suit.glb': { char: 'GOKU', form: 'BASE' },
@@ -312,7 +312,7 @@ const MODELS = {
 const F = (file, name) => ({ name: name || MODELS[file].form, file });
 const DEFAULT_ROSTER_BASE = { version: 1, slots: [
   { name: 'GOKU', defaultSkin: 0, skins: [
-    { name: 'DBFZ', forms: [F('dbfz_goku_base_updated.glb'), F('dbfz_goku_partial_ssj.glb'), F('dbfz_goku_ssj_updated.glb'), F('dbfz_goku_ssj3_buu_saga_manga_style.glb'), F('dbfz_goku_ssg.glb'), F('dbfz_goku_ssb.glb')] },
+    { name: 'DBFZ', forms: [F('dbfz_goku_base_updated.glb'), F('dbfz_goku_partial_ssj.glb'), F('dbfz_goku_ssj_updated.glb'), F('dbfz_goku_ssj3_buu_saga_manga_style.glb'), F('dbfz_goku_ssg.glb'), F('dbfz_goku_ssb.glb'), F('dbfz_goku_ssbk.glb')] },
   ] },
   { name: 'VEGETA', defaultSkin: 0, skins: [
     { name: 'WHIS ARMOR', forms: [F('dbsz_-_vegeta_whis_armor_base.glb'), F('dbsz_-_vegeta_whis_armor_ss.glb'), F('dbsz_-_vegeta_whis_armor_ssg.glb'), F('dbsz_-_vegeta_whis_armor_ssgss.glb')] },
@@ -325,9 +325,9 @@ const DEFAULT_ROSTER_BASE = { version: 1, slots: [
   { name: 'GREAT APE', defaultSkin: 0, skins: [{ name: 'DEFAULT', forms: [F('great_ape_dbsz.glb')] }] },
 ] };
 const STORE_KEY = 'kiclash.roster.v1';
-const RETIRED = [/xps_to_fbx/, 'dbfz_cc_goku_ssj__ssb.glb', 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb', 'bt3_teen_gohan_hd.glb', 'bt3_teen_gohan_hd_ssj.glb', 'dbfz_teen_gohan_ssj2_no_cape.glb', 'dbxv2_bardock_base__ssj.glb', 'dbxv2_bardock_damaged_base__ssj.glb']; // models taken out of the game, cleared from saved rosters too
+const RETIRED = [/xps_to_fbx/, 'dbfz_cc_goku_ssj__ssb.glb', 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb', 'bt3_teen_gohan_hd.glb', 'bt3_teen_gohan_hd_ssj.glb', 'dbfz_teen_gohan_ssj2_no_cape.glb', 'dbxv2_bardock_base__ssj.glb', 'dbxv2_bardock_damaged_base__ssj.glb', 'dbfz_goku_ssb_kaioken.glb']; // models taken out of the game, cleared from saved rosters too
 // new forms added to saved rosters too: [new model, the form it goes after]
-const ADDED = [['dbfz_goku_ssg.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb'], ['dbfz_goku_ssb.glb', 'dbfz_goku_ssg.glb']];
+const ADDED = [['dbfz_goku_ssg.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb'], ['dbfz_goku_ssb.glb', 'dbfz_goku_ssg.glb'], ['dbfz_goku_ssbk.glb', 'dbfz_goku_ssb.glb']];
 // new costumes added to saved rosters as their own skins: [model, character it belongs to, skin name]
 // models from the dbz_chars archive, added to saved rosters too: [model, character, skin, form]
 const ADDED_SKINS = [
@@ -347,7 +347,6 @@ const ADDED_SKINS = [
   ['dbfz_mui_goku_whis_gi_outfit.glb', 'GOKU', 'WHIS GI', 'MUI'],
   ['dbfz_goku_ssg_toyotaro.glb', 'GOKU', 'EXTRA FORMS', 'SSG (TOYOTARO)'],
   ['dbfz_goku_ssb_vanilla_style.glb', 'GOKU', 'EXTRA FORMS', 'SSB (VANILLA)'],
-  ['dbfz_goku_ssb_kaioken.glb', 'GOKU', 'EXTRA FORMS', 'SSB KAIOKEN'],
   ['dbfz_goku_ui_my_version.glb', 'GOKU', 'EXTRA FORMS', 'UI'],
   ['dbfz_ssj_goku_damaged_version.glb', 'GOKU', 'EXTRA FORMS', 'SSJ (DAMAGED)'],
   ['dbfz_goku_ssj3_standard.glb', 'GOKU', 'EXTRA FORMS', 'SSJ3 (STANDARD)'],
@@ -484,7 +483,7 @@ const DISC = [0.8091, 0.5645, 416 / 2048]; // centre x, y and diameter, as fract
 const COSTUMES = {
   goku: {
     dir: 'costumes/goku/', sheet: 'Outfit_1',
-    forms: ['dbfz_goku_base_updated.glb', 'dbfz_goku_partial_ssj.glb', 'dbfz_goku_ssj_updated.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb', 'dbfz_goku_ssg.glb', 'dbfz_goku_ssb.glb'],
+    forms: ['dbfz_goku_base_updated.glb', 'dbfz_goku_partial_ssj.glb', 'dbfz_goku_ssj_updated.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb', 'dbfz_goku_ssg.glb', 'dbfz_goku_ssb.glb', 'dbfz_goku_ssbk.glb'],
     list: [
       // symbol: [image, size as a fraction of the circle's diameter, mirror?, rotate degrees]; null for none
       // gi: a whole texture sheet whose gi area replaces the form's; disc: colour to fill the emblem circles first
