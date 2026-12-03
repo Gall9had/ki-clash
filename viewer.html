@@ -244,6 +244,7 @@ const MODELS = {
   'dbfz_cc_goku_ssj3.glb': { char: 'GOKU', form: 'SSJ3' },
   'dbfz_cc_goku_ssg.glb': { char: 'GOKU', form: 'SSG' },
   'dbfz_cc_goku_ssb.glb': { char: 'GOKU', form: 'SSB' },
+  'dbfz_cc_goku_ssbk.glb': { char: 'GOKU', form: 'SSB KAIOKEN' },
   'dbfz_vegeta_saiyan_saga.glb': { char: 'VEGETA', form: 'BASE' },
   'dbfz_saiyan_saga_vegeta_alt_colors.glb': { char: 'VEGETA', form: 'ALT COLOURS' },
   'dbfz_vegeta_frieza_saga.glb': { char: 'VEGETA', form: 'BASE' },
@@ -325,7 +326,7 @@ const DEFAULT_ROSTER_BASE = { version: 1, slots: [
   { name: 'GREAT APE', defaultSkin: 0, skins: [{ name: 'DEFAULT', forms: [F('great_ape_dbsz.glb')] }] },
 ] };
 const STORE_KEY = 'kiclash.roster.v1';
-const RETIRED = [/xps_to_fbx/, 'dbfz_cc_goku_ssj__ssb.glb', 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb', 'bt3_teen_gohan_hd.glb', 'bt3_teen_gohan_hd_ssj.glb', 'dbfz_teen_gohan_ssj2_no_cape.glb', 'dbxv2_bardock_base__ssj.glb', 'dbxv2_bardock_damaged_base__ssj.glb', 'dbfz_goku_ssb_kaioken.glb']; // models taken out of the game, cleared from saved rosters too
+const RETIRED = [/xps_to_fbx/, 'dbfz_cc_goku_ssj__ssb.glb', 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb', 'bt3_teen_gohan_hd.glb', 'bt3_teen_gohan_hd_ssj.glb', 'dbfz_teen_gohan_ssj2_no_cape.glb', 'dbxv2_bardock_base__ssj.glb', 'dbxv2_bardock_damaged_base__ssj.glb', 'dbfz_goku_ssb_kaioken.glb', /^dbfz_cc_goku_/]; // (Capsule Corp Goku is now a costume of the DBFZ skin, not a skin of its own) // models taken out of the game, cleared from saved rosters too
 // new forms added to saved rosters too: [new model, the form it goes after]
 const ADDED = [['dbfz_goku_ssg.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb'], ['dbfz_goku_ssb.glb', 'dbfz_goku_ssg.glb'], ['dbfz_goku_ssbk.glb', 'dbfz_goku_ssb.glb']];
 // new costumes added to saved rosters as their own skins: [model, character it belongs to, skin name]
@@ -370,12 +371,6 @@ const ADDED_SKINS = [
   ['dbfz_ssj4_vegeta_updated.glb', 'VEGETA', 'DBFZ', 'SSJ4'],
   ['dbfz_ultra_ego_vegeta.glb', 'VEGETA', 'DBFZ', 'ULTRA EGO'],
   ['dbfz_ssbe_vegeta.glb', 'VEGETA', 'DBFZ', 'SSBE'],
-  ['dbfz_cc_goku_base.glb', 'GOKU', 'CAPSULE CORP', 'BASE'],
-  ['dbfz_cc_goku_partial.glb', 'GOKU', 'CAPSULE CORP', 'PARTIAL SSJ'],
-  ['dbfz_cc_goku_ssj.glb', 'GOKU', 'CAPSULE CORP', 'SUPER SAIYAN'],
-  ['dbfz_cc_goku_ssj3.glb', 'GOKU', 'CAPSULE CORP', 'SSJ3'],
-  ['dbfz_cc_goku_ssg.glb', 'GOKU', 'CAPSULE CORP', 'SSG'],
-  ['dbfz_cc_goku_ssb.glb', 'GOKU', 'CAPSULE CORP', 'SSB'],
   ['dbfz_vegeta_saiyan_saga.glb', 'VEGETA', 'SAIYAN SAGA', 'BASE'],
   ['dbfz_saiyan_saga_vegeta_alt_colors.glb', 'VEGETA', 'SAIYAN SAGA', 'ALT COLOURS'],
   ['dbfz_vegeta_frieza_saga.glb', 'VEGETA', 'FRIEZA SAGA', 'BASE'],
@@ -489,6 +484,10 @@ const COSTUMES = {
       // gi: a whole texture sheet whose gi area replaces the form's; disc: colour to fill the emblem circles first
       { id: 'goku', name: 'GOKU', chest: ['goku_kanji.png', 0.82], back: ['goku_kanji.png', 0.82] },
       { id: 'saiyan', name: 'SAIYAN SAGA', chest: ['kame.png', 0.78], back: ['king_kai.png', 1.0] },
+      // swap: a costume that is its own set of models, one per form, loaded in place of the form's model
+      { id: 'cc', name: 'CAPSULE CORP', swap: { 'dbfz_goku_base_updated.glb': 'dbfz_cc_goku_base.glb', 'dbfz_goku_partial_ssj.glb': 'dbfz_cc_goku_partial.glb',
+        'dbfz_goku_ssj_updated.glb': 'dbfz_cc_goku_ssj.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb': 'dbfz_cc_goku_ssj3.glb', 'dbfz_goku_ssg.glb': 'dbfz_cc_goku_ssg.glb',
+        'dbfz_goku_ssb.glb': 'dbfz_cc_goku_ssb.glb', 'dbfz_goku_ssbk.glb': 'dbfz_cc_goku_ssbk.glb' } },
     ],
   },
 };
@@ -876,29 +875,28 @@ async function show(file, keepCamera) {
   const accFile = MODELS[file] && MODELS[file].acc;
   $('tAcc').classList.toggle('hidden', !accFile);
   let gltf, accGltf = null;
+  const fam = familyOf(file);
+  if (fam) { const at = findFile(file), allowed = slotCostumes(at && at.slot, fam); if (!allowed.includes(costumeFor(fam))) view.costume[fam] = allowed[0] && allowed[0].id; }
+  const cos = fam && costumeFor(fam), src = (cos && cos.swap && cos.swap[file]) || file;
+  view.src = src;
   try {
-    gltf = await loadModel(file);
+    gltf = await loadModel(src);
     if (accFile) accGltf = await loadModel(accFile).catch(() => null);
   } catch (err) {
     if (token !== view.token) return;
     console.error(err);
     $('status').className = 'err';
     $('status').innerHTML = localFiles.size
-      ? `Couldn't load ${esc(file)}. It isn't in the folder you loaded, and the GitHub repo couldn't supply it either.<br><button class="tool" data-local>LOAD MODELS</button>`
-      : `Couldn't load ${esc(file)} from GitHub. The ki-clash repo is private, or you're offline, so pick the folder with your models on this computer instead.<br><button class="tool" data-local>LOAD MODELS</button>`;
+      ? `Couldn't load ${esc(src)}. It isn't in the folder you loaded, and the GitHub repo couldn't supply it either.<br><button class="tool" data-local>LOAD MODELS</button>`
+      : `Couldn't load ${esc(src)} from GitHub. The ki-clash repo is private, or you're offline, so pick the folder with your models on this computer instead.<br><button class="tool" data-local>LOAD MODELS</button>`;
     return;
   }
-  const fam = familyOf(file);
-  if (fam) {
-    const at = findFile(file), allowed = slotCostumes(at && at.slot, fam);
-    if (!allowed.includes(costumeFor(fam))) view.costume[fam] = allowed[0] && allowed[0].id;
-    await applyCostume(gltf.scene, file, fam, costumeFor(fam)).catch(e => console.error(e));
-  }
+  if (cos && !cos.swap) await applyCostume(gltf.scene, file, fam, cos).catch(e => console.error(e));
   if (token !== view.token) return;
   if (view.model) scene.remove(view.model);
   if (view.acc) scene.remove(view.acc);
   view.model = gltf.scene; scene.add(view.model);
-  view.fitted = fit(view.model, file);
+  view.fitted = fit(view.model, src);
   // the bandana shares Bardock's rig, so give it the same transform as the body it sits on
   view.acc = null;
   if (accGltf) {
@@ -909,9 +907,9 @@ async function show(file, keepCamera) {
   applyWire(view.model);
   if (!keepCamera || Math.abs((prevHeight || 0) - view.fitted.y) > 0.01) frameCamera(view.fitted.y);
   const st = stats(view.model);
-  $('meta').innerHTML = `<b>${esc(file)}</b><br>${st.tris.toLocaleString()} triangles · ${st.meshes} meshes · ${st.mats} materials · ${st.bones} bones`;
+  $('meta').innerHTML = `<b>${esc(view.src || file)}</b><br>${st.tris.toLocaleString()} triangles · ${st.meshes} meshes · ${st.mats} materials · ${st.bones} bones`;
   $('status').textContent = '';
-  if (!icons[file]) { icons[file] = capturePortrait(view.model, file); updateIcons(); }
+  if (!icons[file] && view.src === file) { icons[file] = capturePortrait(view.model, file); updateIcons(); } // icons show the form's own model, not a swapped costume
 }
 
 // ---------------- roster editor ----------------
