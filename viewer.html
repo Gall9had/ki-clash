@@ -178,6 +178,13 @@ const MODELS = {
   'dbfz_goku_ssj4.glb': { char: 'GOKU', form: 'SSJ4' },
   'dbfz_goku_ssj4_golden.glb': { char: 'GOKU', form: 'GOLDEN SSJ4' },
   'dbfz_goku_ssj4_daima.glb': { char: 'GOKU', form: 'SSJ4' },
+  'dbfz_goku_daima_base.glb': { char: 'GOKU', form: 'BASE' },
+  'dbfz_goku_daima_ssj.glb': { char: 'GOKU', form: 'SUPER SAIYAN' },
+  'dbfz_goku_daima_ssj3.glb': { char: 'GOKU', form: 'SSJ3' },
+  'dbfz_goku_saiyan_saga_v2.glb': { char: 'GOKU', form: 'BASE' },
+  'dbfz_goku_ssj3_standard.glb': { char: 'GOKU', form: 'SSJ3 (STANDARD)' },
+  'dbfz_goku_black_base.glb': { char: 'GOKU BLACK', form: 'BASE' },
+  'dbfz_gohan_adult_base.glb': { char: 'GOHAN', form: 'BASE' },
   'dbxv2_ssj4_goku_daima.glb': { char: 'GOKU', form: 'SSJ4 (XV2)' },
   'dbfz_goku_whis_gi_outfit.glb': { char: 'GOKU', form: 'BASE' },
   'dbfz_ssj_goku_whis_gi_outfit.glb': { char: 'GOKU', form: 'SUPER SAIYAN' },
@@ -304,6 +311,9 @@ const ADDED = [['dbfz_goku_ssg.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb'],
 const ADDED_SKINS = [
   ['dbfz_goku_ssj4.glb', 'GOKU', 'SSJ4', 'SSJ4'],
   ['dbfz_goku_ssj4_golden.glb', 'GOKU', 'SSJ4', 'GOLDEN SSJ4'],
+  ['dbfz_goku_daima_base.glb', 'GOKU', 'DAIMA', 'BASE'],
+  ['dbfz_goku_daima_ssj.glb', 'GOKU', 'DAIMA', 'SUPER SAIYAN'],
+  ['dbfz_goku_daima_ssj3.glb', 'GOKU', 'DAIMA', 'SSJ3'],
   ['dbfz_goku_ssj4_daima.glb', 'GOKU', 'DAIMA', 'SSJ4'],
   ['dbxv2_ssj4_goku_daima.glb', 'GOKU', 'DAIMA', 'SSJ4 (XV2)'],
   ['dbfz_goku_whis_gi_outfit.glb', 'GOKU', 'WHIS GI', 'BASE'],
@@ -318,6 +328,8 @@ const ADDED_SKINS = [
   ['dbfz_goku_ssb_kaioken.glb', 'GOKU', 'EXTRA FORMS', 'SSB KAIOKEN'],
   ['dbfz_goku_ui_my_version.glb', 'GOKU', 'EXTRA FORMS', 'UI'],
   ['dbfz_ssj_goku_damaged_version.glb', 'GOKU', 'EXTRA FORMS', 'SSJ (DAMAGED)'],
+  ['dbfz_goku_ssj3_standard.glb', 'GOKU', 'EXTRA FORMS', 'SSJ3 (STANDARD)'],
+  ['dbfz_goku_saiyan_saga_v2.glb', 'GOKU', 'SAIYAN SAGA', 'BASE'],
   ['dbfz_goku_battle_suit.glb', 'GOKU', 'BATTLE SUIT', 'BASE'],
   ['dbfz_goku_battle_armored_swole.glb', 'GOKU', 'BATTLE SUIT', 'ARMORED'],
   ['dbfz_sab_goku.glb', 'GOKU', 'SAB', 'BASE'],
@@ -364,6 +376,7 @@ const ADDED_SKINS = [
   ['dbfz_dbsh_adult_gohan_ssj.glb', 'GOHAN', 'SUPER HERO', 'SUPER SAIYAN'],
   ['dbfz_dbsh_adult_gohan_with_cape.glb', 'GOHAN', 'SUPER HERO CAPE', 'BASE'],
   ['dbfz_dbsh_adult_gohan_ssj_with_cape.glb', 'GOHAN', 'SUPER HERO CAPE', 'SUPER SAIYAN'],
+  ['dbfz_gohan_adult_base.glb', 'GOHAN', 'BUU SAGA', 'BASE'],
   ['gohan_saiyaman_dbxv2.glb', 'GOHAN', 'SAIYAMAN', 'BASE'],
   ['dbfz_dbsh_bardock_base.glb', 'BARDOCK', 'SUPER HERO', 'BASE'],
   ['dbfz_dbsh_bardock_ssj.glb', 'BARDOCK', 'SUPER HERO', 'SUPER SAIYAN'],
@@ -374,6 +387,7 @@ const ADDED_SKINS = [
   ['dbxv2_bardock_damaged_base__ssj.glb', 'BARDOCK', 'XENOVERSE', 'DAMAGED'],
   ['dbfz_ssj4_gogeta_dbgt.glb', 'GOGETA', 'SSJ4 (GT)', 'SSJ4'],
   ['dbfz_xeno_vegito.glb', 'VEGITO', 'XENO', 'SSJ4'],
+  ['dbfz_goku_black_base.glb', 'GOKU BLACK', 'TOYOTARO', 'BASE'],
   ['dbfz_goku_black_ssj_toyotaro.glb', 'GOKU BLACK', 'TOYOTARO', 'SSJ'],
   ['dbfz_goku_black_ssr_toyotaro_style.glb', 'GOKU BLACK', 'TOYOTARO', 'ROSÉ'],
   ['dbxv2_goku_black.glb', 'GOKU BLACK', 'XENOVERSE', 'BASE'],
@@ -469,7 +483,9 @@ function dropRetired(r) {
     if (!s) { s = { name: char, defaultSkin: 0, skins: [] }; r.slots.push(s); }
     let k = s.skins.find(x => x.name === skinName);
     if (!k) { k = { name: skinName, forms: [] }; s.skins.push(k); }
-    k.forms.push(F(file, formName)); used.add(file);
+    const later = ADDED_SKINS.slice(ADDED_SKINS.findIndex(a => a[0] === file) + 1).filter(a => a[1] === char && a[2] === skinName).map(a => a[0]);
+    const at = k.forms.findIndex(f => later.includes(f.file));
+    if (at >= 0) k.forms.splice(at, 0, F(file, formName)); else k.forms.push(F(file, formName)); used.add(file);
   }
   return r;
 }
