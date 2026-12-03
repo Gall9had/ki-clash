@@ -257,7 +257,9 @@ const MODELS = {
   'dbfz_teen_gohan.glb': { char: 'GOHAN', form: 'BASE' },
   'dbfz_teen_gohan_ssj.glb': { char: 'GOHAN', form: 'SUPER SAIYAN' },
   'dbfz_teen_gohan_ssj2.glb': { char: 'GOHAN', form: 'SSJ2' },
-  'dbfz_teen_gohan_ssj2_no_cape.glb': { char: 'GOHAN', form: 'SSJ2 (NO CAPE)' },
+  'dbfz_teen_gohan_nocape_base.glb': { char: 'GOHAN', form: 'BASE' },
+  'dbfz_teen_gohan_nocape_ssj.glb': { char: 'GOHAN', form: 'SUPER SAIYAN' },
+  'dbfz_teen_gohan_nocape_ssj2.glb': { char: 'GOHAN', form: 'SSJ2' },
   'dbfz_dbsh_adult_gohan.glb': { char: 'GOHAN', form: 'BASE' },
   'dbfz_dbsh_adult_gohan_ssj.glb': { char: 'GOHAN', form: 'SUPER SAIYAN' },
   'dbfz_dbsh_adult_gohan_with_cape.glb': { char: 'GOHAN', form: 'BASE' },
@@ -321,7 +323,7 @@ const DEFAULT_ROSTER_BASE = { version: 1, slots: [
   { name: 'GREAT APE', defaultSkin: 0, skins: [{ name: 'DEFAULT', forms: [F('great_ape_dbsz.glb')] }] },
 ] };
 const STORE_KEY = 'kiclash.roster.v1';
-const RETIRED = [/xps_to_fbx/, 'dbfz_cc_goku_ssj__ssb.glb', 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb', 'bt3_teen_gohan_hd.glb', 'bt3_teen_gohan_hd_ssj.glb']; // models taken out of the game, cleared from saved rosters too
+const RETIRED = [/xps_to_fbx/, 'dbfz_cc_goku_ssj__ssb.glb', 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb', 'bt3_teen_gohan_hd.glb', 'bt3_teen_gohan_hd_ssj.glb', 'dbfz_teen_gohan_ssj2_no_cape.glb']; // models taken out of the game, cleared from saved rosters too
 // new forms added to saved rosters too: [new model, the form it goes after]
 const ADDED = [['dbfz_goku_ssg.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb'], ['dbfz_goku_ssb.glb', 'dbfz_goku_ssg.glb']];
 // new costumes added to saved rosters as their own skins: [model, character it belongs to, skin name]
@@ -390,7 +392,10 @@ const ADDED_SKINS = [
   ['dbfz_teen_gohan.glb', 'GOHAN', 'TEEN', 'BASE'],
   ['dbfz_teen_gohan_ssj.glb', 'GOHAN', 'TEEN', 'SUPER SAIYAN'],
   ['dbfz_teen_gohan_ssj2.glb', 'GOHAN', 'TEEN', 'SSJ2'],
-  ['dbfz_teen_gohan_ssj2_no_cape.glb', 'GOHAN', 'TEEN', 'SSJ2 (NO CAPE)'],  // our SSJ2 with the cape and collar taken off
+  // the teen forms with the cape and collar taken off
+  ['dbfz_teen_gohan_nocape_base.glb', 'GOHAN', 'TEEN (NO CAPE)', 'BASE'],
+  ['dbfz_teen_gohan_nocape_ssj.glb', 'GOHAN', 'TEEN (NO CAPE)', 'SUPER SAIYAN'],
+  ['dbfz_teen_gohan_nocape_ssj2.glb', 'GOHAN', 'TEEN (NO CAPE)', 'SSJ2'],
   ['dbfz_dbsh_adult_gohan.glb', 'GOHAN', 'SUPER HERO', 'BASE'],
   ['dbfz_dbsh_adult_gohan_ssj.glb', 'GOHAN', 'SUPER HERO', 'SUPER SAIYAN'],
   ['dbfz_dbsh_adult_gohan_with_cape.glb', 'GOHAN', 'SUPER HERO CAPE', 'BASE'],
