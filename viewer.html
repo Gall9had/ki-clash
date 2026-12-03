@@ -189,8 +189,18 @@ const MODELS = {
   'bt3_goku_end_ssj.glb': { char: 'GOKU', form: 'SUPER SAIYAN' },
   'bt3_goku_early.glb': { char: 'GOKU', form: 'BASE' },
   'bt3_teen_gohan.glb': { char: 'GOHAN', form: 'BASE' },
-  'bt3_teen_gohan_hd.glb': { char: 'GOHAN', form: 'BASE' },
-  'bt3_teen_gohan_hd_ssj.glb': { char: 'GOHAN', form: 'SUPER SAIYAN' },
+  'bt3_teen_gohan_hd_cell.glb': { char: 'GOHAN', form: 'BASE' },
+  'bt3_teen_gohan_hd_cell_ssj.glb': { char: 'GOHAN', form: 'SUPER SAIYAN' },
+  'bt3_teen_gohan_hd_cell_damaged.glb': { char: 'GOHAN', form: 'BASE' },
+  'bt3_teen_gohan_hd_cell_damaged_ssj.glb': { char: 'GOHAN', form: 'SUPER SAIYAN' },
+  'bt3_teen_gohan_hd_gi.glb': { char: 'GOHAN', form: 'BASE' },
+  'bt3_teen_gohan_hd_gi_ssj.glb': { char: 'GOHAN', form: 'SUPER SAIYAN' },
+  'bt3_teen_gohan_hd_gi_damaged.glb': { char: 'GOHAN', form: 'BASE' },
+  'bt3_teen_gohan_hd_gi_damaged_ssj.glb': { char: 'GOHAN', form: 'SUPER SAIYAN' },
+  'bt3_teen_gohan_hd_armor.glb': { char: 'GOHAN', form: 'BASE' },
+  'bt3_teen_gohan_hd_armor_ssj.glb': { char: 'GOHAN', form: 'SUPER SAIYAN' },
+  'bt3_teen_gohan_hd_armor_damaged.glb': { char: 'GOHAN', form: 'BASE' },
+  'bt3_teen_gohan_hd_armor_damaged_ssj.glb': { char: 'GOHAN', form: 'SUPER SAIYAN' },
   'bt3_vegeta.glb': { char: 'VEGETA', form: 'BASE' },
   'dbxv2_ssj4_goku_daima.glb': { char: 'GOKU', form: 'SSJ4 (XV2)' },
   'dbfz_goku_whis_gi_outfit.glb': { char: 'GOKU', form: 'BASE' },
@@ -310,7 +320,7 @@ const DEFAULT_ROSTER_BASE = { version: 1, slots: [
   { name: 'GREAT APE', defaultSkin: 0, skins: [{ name: 'DEFAULT', forms: [F('great_ape_dbsz.glb')] }] },
 ] };
 const STORE_KEY = 'kiclash.roster.v1';
-const RETIRED = [/xps_to_fbx/, 'dbfz_cc_goku_ssj__ssb.glb', 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb']; // models taken out of the game, cleared from saved rosters too
+const RETIRED = [/xps_to_fbx/, 'dbfz_cc_goku_ssj__ssb.glb', 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb', 'bt3_teen_gohan_hd.glb', 'bt3_teen_gohan_hd_ssj.glb']; // models taken out of the game, cleared from saved rosters too
 // new forms added to saved rosters too: [new model, the form it goes after]
 const ADDED = [['dbfz_goku_ssg.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb'], ['dbfz_goku_ssb.glb', 'dbfz_goku_ssg.glb']];
 // new costumes added to saved rosters as their own skins: [model, character it belongs to, skin name]
@@ -425,8 +435,18 @@ const ADDED_SKINS = [
   ['bt3_goku_end_ssj.glb', 'GOKU', 'BT3', 'SUPER SAIYAN'],
   ['bt3_goku_early.glb', 'GOKU', 'BT3 EARLY', 'BASE'],
   ['bt3_teen_gohan.glb', 'GOHAN', 'BT3 TEEN', 'BASE'],
-  ['bt3_teen_gohan_hd.glb', 'GOHAN', 'BT3 CELL GAMES', 'BASE'],
-  ['bt3_teen_gohan_hd_ssj.glb', 'GOHAN', 'BT3 CELL GAMES', 'SUPER SAIYAN'],
+  ['bt3_teen_gohan_hd_cell.glb', 'GOHAN', 'BT3 CELL GAMES', 'BASE'],
+  ['bt3_teen_gohan_hd_cell_ssj.glb', 'GOHAN', 'BT3 CELL GAMES', 'SUPER SAIYAN'],
+  ['bt3_teen_gohan_hd_cell_damaged.glb', 'GOHAN', 'BT3 CELL GAMES (DAMAGED)', 'BASE'],
+  ['bt3_teen_gohan_hd_cell_damaged_ssj.glb', 'GOHAN', 'BT3 CELL GAMES (DAMAGED)', 'SUPER SAIYAN'],
+  ['bt3_teen_gohan_hd_gi.glb', 'GOHAN', 'BT3 GI', 'BASE'],
+  ['bt3_teen_gohan_hd_gi_ssj.glb', 'GOHAN', 'BT3 GI', 'SUPER SAIYAN'],
+  ['bt3_teen_gohan_hd_gi_damaged.glb', 'GOHAN', 'BT3 GI (DAMAGED)', 'BASE'],
+  ['bt3_teen_gohan_hd_gi_damaged_ssj.glb', 'GOHAN', 'BT3 GI (DAMAGED)', 'SUPER SAIYAN'],
+  ['bt3_teen_gohan_hd_armor.glb', 'GOHAN', 'BT3 ARMOR', 'BASE'],
+  ['bt3_teen_gohan_hd_armor_ssj.glb', 'GOHAN', 'BT3 ARMOR', 'SUPER SAIYAN'],
+  ['bt3_teen_gohan_hd_armor_damaged.glb', 'GOHAN', 'BT3 ARMOR (DAMAGED)', 'BASE'],
+  ['bt3_teen_gohan_hd_armor_damaged_ssj.glb', 'GOHAN', 'BT3 ARMOR (DAMAGED)', 'SUPER SAIYAN'],
   ['bt3_vegeta.glb', 'VEGETA', 'BT3', 'BASE'],
   ['naruto_ultimate_ninja_storm.glb', 'NARUTO', 'STORM', 'BASE'],
   ['naruto_sage_ultimate_ninja_storm.glb', 'NARUTO', 'STORM', 'SAGE'],
