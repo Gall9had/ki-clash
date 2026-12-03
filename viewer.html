@@ -186,6 +186,10 @@ const MODELS = {
   'dbfz_goku_black_base.glb': { char: 'GOKU BLACK', form: 'BASE' },
   'dbfz_gohan_adult_base.glb': { char: 'GOHAN', form: 'BASE' },
   'bt3_goku_end.glb': { char: 'GOKU', form: 'BASE' },
+  'dbxv2_bardock_base.glb': { char: 'BARDOCK', form: 'BASE' },
+  'dbxv2_bardock_ssj.glb': { char: 'BARDOCK', form: 'SUPER SAIYAN' },
+  'dbxv2_bardock_damaged_base.glb': { char: 'BARDOCK', form: 'BASE' },
+  'dbxv2_bardock_damaged_ssj.glb': { char: 'BARDOCK', form: 'SUPER SAIYAN' },
   'bt3_goku_end_ssj.glb': { char: 'GOKU', form: 'SUPER SAIYAN' },
   'bt3_goku_early.glb': { char: 'GOKU', form: 'BASE' },
   'bt3_teen_gohan.glb': { char: 'GOHAN', form: 'BASE' },
@@ -270,8 +274,6 @@ const MODELS = {
   'dbfz_dbsh_bardock_ssj3.glb': { char: 'BARDOCK', form: 'SSJ3' },
   'bardock_dbs.glb': { char: 'BARDOCK', form: 'BASE' },
   'bardock_ssj4.glb': { char: 'BARDOCK', form: 'SSJ4' },
-  'dbxv2_bardock_base__ssj.glb': { char: 'BARDOCK', form: 'BASE / SSJ' },
-  'dbxv2_bardock_damaged_base__ssj.glb': { char: 'BARDOCK', form: 'DAMAGED' },
   'dbfz_ssj4_gogeta_dbgt.glb': { char: 'GOGETA', form: 'SSJ4' },
   'dbfz_xeno_vegito.glb': { char: 'VEGITO', form: 'SSJ4' },
   'dbfz_goku_black_ssj_toyotaro.glb': { char: 'GOKU BLACK', form: 'SSJ' },
@@ -323,7 +325,7 @@ const DEFAULT_ROSTER_BASE = { version: 1, slots: [
   { name: 'GREAT APE', defaultSkin: 0, skins: [{ name: 'DEFAULT', forms: [F('great_ape_dbsz.glb')] }] },
 ] };
 const STORE_KEY = 'kiclash.roster.v1';
-const RETIRED = [/xps_to_fbx/, 'dbfz_cc_goku_ssj__ssb.glb', 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb', 'bt3_teen_gohan_hd.glb', 'bt3_teen_gohan_hd_ssj.glb', 'dbfz_teen_gohan_ssj2_no_cape.glb']; // models taken out of the game, cleared from saved rosters too
+const RETIRED = [/xps_to_fbx/, 'dbfz_cc_goku_ssj__ssb.glb', 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb', 'bt3_teen_gohan_hd.glb', 'bt3_teen_gohan_hd_ssj.glb', 'dbfz_teen_gohan_ssj2_no_cape.glb', 'dbxv2_bardock_base__ssj.glb', 'dbxv2_bardock_damaged_base__ssj.glb']; // models taken out of the game, cleared from saved rosters too
 // new forms added to saved rosters too: [new model, the form it goes after]
 const ADDED = [['dbfz_goku_ssg.glb', 'dbfz_goku_ssj3_buu_saga_manga_style.glb'], ['dbfz_goku_ssb.glb', 'dbfz_goku_ssg.glb']];
 // new costumes added to saved rosters as their own skins: [model, character it belongs to, skin name]
@@ -407,8 +409,10 @@ const ADDED_SKINS = [
   ['dbfz_dbsh_bardock_ssj3.glb', 'BARDOCK', 'SUPER HERO', 'SSJ3'],
   ['bardock_dbs.glb', 'BARDOCK', 'DBS', 'BASE'],
   ['bardock_ssj4.glb', 'BARDOCK', 'SSJ4', 'SSJ4'],
-  ['dbxv2_bardock_base__ssj.glb', 'BARDOCK', 'XENOVERSE', 'BASE / SSJ'],
-  ['dbxv2_bardock_damaged_base__ssj.glb', 'BARDOCK', 'XENOVERSE', 'DAMAGED'],
+  ['dbxv2_bardock_base.glb', 'BARDOCK', 'XENOVERSE', 'BASE'],
+  ['dbxv2_bardock_ssj.glb', 'BARDOCK', 'XENOVERSE', 'SUPER SAIYAN'],
+  ['dbxv2_bardock_damaged_base.glb', 'BARDOCK', 'XENOVERSE DAMAGED', 'BASE'],
+  ['dbxv2_bardock_damaged_ssj.glb', 'BARDOCK', 'XENOVERSE DAMAGED', 'SUPER SAIYAN'],
   ['dbfz_ssj4_gogeta_dbgt.glb', 'GOGETA', 'SSJ4 (GT)', 'SSJ4'],
   ['dbfz_xeno_vegito.glb', 'VEGITO', 'XENO', 'SSJ4'],
   ['dbfz_goku_black_base.glb', 'GOKU BLACK', 'TOYOTARO', 'BASE'],
