@@ -652,7 +652,7 @@ function fixMaterials(root) {
 // browsers block reading files next to a page opened from disk, so go straight to GitHub then
 let sourceIdx = location.protocol === 'file:' ? 1 : 0; // first source that worked, tried first next time
 function loadFrom(i, file) {
-  return new Promise((res, rej) => loader.load(MODEL_SOURCES[i] + encodeURIComponent(file), res, undefined, rej));
+  return new Promise((res, rej) => loader.load(MODEL_SOURCES[i] + file.split('/').map(encodeURIComponent).join('/'), res, undefined, rej));
 }
 async function loadAny(file) {
   const order = [sourceIdx, ...MODEL_SOURCES.map((_, i) => i).filter(i => i !== sourceIdx && !(i === 0 && location.protocol === 'file:'))];
@@ -664,10 +664,28 @@ async function loadAny(file) {
 }
 // models the user picked from their own computer, by file name, tried before anything online
 const localFiles = new Map();
+// costume x form models ship as a shared headless body plus a small head file (models/parts/);
+// the head's root node is named after the body bone it hangs from, so it goes back exactly where it was built
+const PARTS = {"dbfz_cc_goku_base.glb":"body_430ade8986.glb","dbfz_cc_goku_mui.glb":"body_430ade8986.glb","dbfz_cc_goku_partial.glb":"body_430ade8986.glb","dbfz_cc_goku_ssb.glb":"body_f70b0ab4a1.glb","dbfz_cc_goku_ssbk.glb":"body_fd65f654b2.glb","dbfz_cc_goku_ssg.glb":"body_fde98195f3.glb","dbfz_cc_goku_ssj.glb":"body_91358c5111.glb","dbfz_cc_goku_ssj2.glb":"body_91358c5111.glb","dbfz_cc_goku_ssj3.glb":"body_72a2a7ff67.glb","dbfz_cc_goku_ui.glb":"body_430ade8986.glb","dbfz_goku_battle_suit.glb":"body_1b3c5da764.glb","dbfz_goku_battle_suit_mui.glb":"body_1b3c5da764.glb","dbfz_goku_battle_suit_partial.glb":"body_1b3c5da764.glb","dbfz_goku_battle_suit_ssb.glb":"body_1b3c5da764.glb","dbfz_goku_battle_suit_ssbk.glb":"body_cfcf599852.glb","dbfz_goku_battle_suit_ssg.glb":"body_1b3c5da764.glb","dbfz_goku_battle_suit_ssj.glb":"body_1b3c5da764.glb","dbfz_goku_battle_suit_ssj2.glb":"body_1b3c5da764.glb","dbfz_goku_battle_suit_ssj3.glb":"body_1b3c5da764.glb","dbfz_goku_battle_suit_ui.glb":"body_1b3c5da764.glb","dbfz_goku_gt_mui.glb":"body_527debf697.glb","dbfz_goku_gt_ssj.glb":"body_527debf697.glb","dbfz_goku_gt_ssj2.glb":"body_527debf697.glb","dbfz_goku_gt_ssj3.glb":"body_527debf697.glb","dbfz_goku_gt_ui.glb":"body_527debf697.glb","dbfz_goku_mui.glb":"body_d31e133e7b.glb","dbfz_goku_ui.glb":"body_d31e133e7b.glb","dbfz_goku_whis_gi_mui.glb":"body_b097757c0d.glb","dbfz_goku_whis_gi_outfit.glb":"body_b097757c0d.glb","dbfz_goku_whis_gi_partial.glb":"body_b097757c0d.glb","dbfz_goku_whis_gi_ssbk.glb":"body_2dfbcfe457.glb","dbfz_goku_whis_gi_ssj2.glb":"body_b097757c0d.glb","dbfz_goku_whis_gi_ui.glb":"body_b097757c0d.glb","dbfz_sab_goku.glb":"body_fa87994b61.glb","dbfz_sab_goku_mui.glb":"body_fa87994b61.glb","dbfz_sab_goku_partial.glb":"body_fa87994b61.glb","dbfz_sab_goku_ssb.glb":"body_fa87994b61.glb","dbfz_sab_goku_ssbk.glb":"body_bf2a06f2d0.glb","dbfz_sab_goku_ssg.glb":"body_fa87994b61.glb","dbfz_sab_goku_ssj.glb":"body_fa87994b61.glb","dbfz_sab_goku_ssj2.glb":"body_fa87994b61.glb","dbfz_sab_goku_ssj3.glb":"body_fa87994b61.glb","dbfz_sab_goku_ui.glb":"body_fa87994b61.glb","dbfz_ssb_goku_whis_gi.glb":"body_b097757c0d.glb","dbfz_ssg_goku_whis_gi_outfit.glb":"body_b097757c0d.glb","dbfz_ssj3_goku_whis_gi_outfit.glb":"body_b097757c0d.glb","dbfz_ssj_goku_whis_gi_outfit.glb":"body_b097757c0d.glb","dbfz_xeno_goku.glb":"body_1c87c866ac.glb","dbfz_xeno_goku_mui.glb":"body_1c87c866ac.glb","dbfz_xeno_goku_ssj.glb":"body_1c87c866ac.glb","dbfz_xeno_goku_ssj2.glb":"body_1c87c866ac.glb","dbfz_xeno_goku_ssj3.glb":"body_1c87c866ac.glb","dbfz_xeno_goku_ui.glb":"body_1c87c866ac.glb","gt_goku_dbfz.glb":"body_527debf697.glb"};
+const PART_RE = /^(body|head)_/;
+function loadRaw(file, dir = '') {
+  const local = localFiles.get(file);
+  return local ? new Promise((res, rej) => loader.load(local, res, undefined, rej)) : loadAny(dir + file);
+}
+async function loadParts(file) {
+  const [body, head] = await Promise.all([loadRaw(PARTS[file], 'parts/'), loadRaw('head_' + file, 'parts/')]);
+  head.scene.updateMatrixWorld(true);
+  for (const hb of head.scene.children) {
+    const bone = body.scene.getObjectByName(hb.name);
+    if (!bone) throw new Error(`${file}: body has no ${hb.name} for the head`);
+    [...hb.children].forEach(c => bone.add(c));
+  }
+  return body;
+}
 function loadModel(file) {
   if (!cache[file]) {
     const local = localFiles.get(file);
-    const p = local ? new Promise((res, rej) => loader.load(local, res, undefined, rej)) : loadAny(file);
+    const p = local ? loadRaw(file) : PARTS[file] ? loadParts(file) : loadAny(file);
     cache[file] = p.then(g => { fixMaterials(g.scene); return g; });
     cache[file].catch(() => { delete cache[file]; });
   }
@@ -1142,7 +1160,7 @@ function addLocalFiles(files) {
     localFiles.set(f.name, URL.createObjectURL(f)); n++;
     // anything new shows up under Unassigned, named after its file
     const isAcc = Object.values(MODELS).some(m => m.acc === f.name);
-    if (!MODELS[f.name] && !isAcc) MODELS[f.name] = { char: f.name.replace(/\.glb$/i, '').replace(/[_-]+/g, ' ').trim().toUpperCase(), form: 'BASE' };
+    if (!MODELS[f.name] && !isAcc && !PART_RE.test(f.name)) MODELS[f.name] = { char: f.name.replace(/\.glb$/i, '').replace(/[_-]+/g, ' ').trim().toUpperCase(), form: 'BASE' };
     delete cache[f.name]; delete icons[f.name]; delete icons[f.name + ':failed'];
   }
   if (!n) { alert('No .glb files found there.'); return; }
