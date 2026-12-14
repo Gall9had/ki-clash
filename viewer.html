@@ -218,7 +218,6 @@ const MODELS = {
   'dbfz_ssb_goku_whis_gi.glb': { char: 'GOKU', form: 'SSB' },
   'dbfz_ui_goku_whis_gi_outfit.glb': { char: 'GOKU', form: 'UI SIGN' },
   'dbfz_mui_goku_whis_gi_outfit.glb': { char: 'GOKU', form: 'MUI' },
-  'dbfz_goku_ui_my_version.glb': { char: 'GOKU', form: 'UI' },
   'dbfz_goku_battle_suit.glb': { char: 'GOKU', form: 'BASE' },
   'dbfz_sab_goku.glb': { char: 'GOKU', form: 'BASE' },
   'gt_goku_dbfz.glb': { char: 'GOKU', form: 'BASE' },
@@ -345,7 +344,7 @@ const DEFAULT_ROSTER_BASE = { version: 1, slots: [
   { name: 'GREAT APE', defaultSkin: 0, skins: [{ name: 'DEFAULT', forms: [F('great_ape_dbsz.glb')] }] },
 ] };
 const STORE_KEY = 'kiclash.roster.v1';
-const RETIRED = [/xps_to_fbx/, 'dbfz_goku_ssj4_golden.glb', 'dbfz_ui_goku_whis_gi_outfit.glb', 'dbfz_mui_goku_whis_gi_outfit.glb', 'dbfz_cc_goku_ssj__ssb.glb', 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb', 'bt3_teen_gohan_hd.glb', 'bt3_teen_gohan_hd_ssj.glb', 'dbfz_teen_gohan_ssj2_no_cape.glb', 'dbxv2_bardock_base__ssj.glb', 'dbxv2_bardock_damaged_base__ssj.glb', 'dbfz_goku_ssb_kaioken.glb', /^dbfz_cc_goku_/,
+const RETIRED = [/xps_to_fbx/, 'dbfz_goku_ui_my_version.glb', 'dbfz_goku_ssj4_golden.glb', 'dbfz_ui_goku_whis_gi_outfit.glb', 'dbfz_mui_goku_whis_gi_outfit.glb', 'dbfz_cc_goku_ssj__ssb.glb', 'goku.glb', 'dragon_fist.glb', 'vegeta_ssb_dbfz.glb', 'dbfz_goku_saiyan_saga.glb', 'dbsz_cc_goku_base.glb', 'dbfz_goku_base_saiyan.glb', 'dbfz_goku_base_cc.glb', 'bt3_teen_gohan_hd.glb', 'bt3_teen_gohan_hd_ssj.glb', 'dbfz_teen_gohan_ssj2_no_cape.glb', 'dbxv2_bardock_base__ssj.glb', 'dbxv2_bardock_damaged_base__ssj.glb', 'dbfz_goku_ssb_kaioken.glb', /^dbfz_cc_goku_/,
   // Goku trimmed: Xenoverse, Sparking Zero and most extra forms gone; Daima, Battle Suit, SAB, GT, Xeno and BT3 early are costumes now
   'dbxv2_ssj4_goku_daima.glb', 'dbxv2_goku_damaged1.glb', 'dbxv2_goku_damaged1_ssj.glb', 'dbxv2_goku_damaged2.glb', 'dbxv2_goku_damaged2_ssj.glb', 'dbxv2_goku_damaged3.glb', 'dbxv2_goku_damaged_ssj3.glb', 'dbxv2_goku_damaged_blue.glb', 'goku_super_saiyan_3__dragon_ball_sparking_zero.glb', 'dbfz_goku_ssg_toyotaro.glb', 'dbfz_goku_ssb_vanilla_style.glb', 'dbfz_ssj_goku_damaged_version.glb', 'dbfz_goku_ssj3_standard.glb', 'dbfz_goku_battle_armored_swole.glb', 'dbfz_goku_daima_base.glb', 'dbfz_goku_daima_ssj.glb', 'dbfz_goku_daima_ssj3.glb', 'dbfz_goku_ssj4_daima.glb', 'dbfz_goku_battle_suit.glb', 'dbfz_sab_goku.glb', 'gt_goku_dbfz.glb', 'dbfz_xeno_goku.glb', 'bt3_goku_early.glb']; // (Capsule Corp Goku is now a costume of the DBFZ skin, not a skin of its own) // models taken out of the game, cleared from saved rosters too
 const NEW_COSTUMES = ['battle', 'sab', 'whis', 'daima', 'gt', 'xeno', 'bt3end', 'bt3early', 'grandpriest', 'yardrat', 'ssgssgod', 'battledmg'];
@@ -356,7 +355,6 @@ const ADDED = [['dbfz_goku_kaioken.glb', 'dbfz_goku_base_updated.glb'], ['dbfz_g
 const ADDED_SKINS = [
   // GT Goku: its own slot with the GT forms (any costume can be worn over them)
   ['gt_goku_dbfz.glb', 'GOKU GT', 'GT', 'BASE'], ['dbfz_goku_gt_ssj.glb', 'GOKU GT', 'GT', 'SUPER SAIYAN'], ['dbfz_goku_gt_ssj2.glb', 'GOKU GT', 'GT', 'SSJ2'], ['dbfz_goku_gt_ssj3.glb', 'GOKU GT', 'GT', 'SSJ3'], ['dbfz_goku_ssj4.glb', 'GOKU GT', 'GT', 'SSJ4'],
-  ['dbfz_goku_ui_my_version.glb', 'GOKU', 'EXTRA FORMS', 'UI'],
   ['dbfz_goku_saiyan_saga_v2.glb', 'GOKU', 'SAIYAN SAGA', 'BASE'],
   ['dbfz_vegeta_updated.glb', 'VEGETA', 'DBFZ', 'BASE'],
   ['dbfz_ssj_vegeta.glb', 'VEGETA', 'DBFZ', 'SUPER SAIYAN'],
