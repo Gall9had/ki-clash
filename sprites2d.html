@@ -145,16 +145,17 @@ function anim(sheetName, key) {
 // Rows whose sheet label doesn't match how they look. The sheets label Goku's arms-crossed
 // guard as "Walk" (and, in Super Saiyan, also as "Fighting stance"), so those frames become
 // his block, and he walks with his fighting stance instead. Vegeta's "Walk" row is his run,
-// so he walks with his fighting stance too. Vegeta has no guard sprite; his block holds the
-// first fighting-stance frame.
+// so he walks with his fighting stance too. Vegeta has no guard row: in Super Saiyan and
+// Super Saiyan Blue his block is the last frame of "Full charge: power-up" (#158, arms
+// crossed with ki crackling); Base has no such frame, so it holds his first stance frame.
 // value: [row the frames come from, optional frame slice]
 const ANIM_OVERRIDES = {
   goku_base: { block: ['walk'], walk: ['stance'] },
   goku_ssj: { block: ['walk'], walk: ['idle'], stance: ['idle'] },
   goku_blue: { block: ['walk'], walk: ['stance'] },
   vegeta_base: { walk: ['stance'], block: ['stance', 0, 1] },
-  vegeta_ssj: { walk: ['stance'], block: ['stance', 0, 1] },
-  vegeta_blue: { walk: ['stance'], block: ['stance', 0, 1] },
+  vegeta_ssj: { walk: ['stance'], block: ['fullPower', -1] },
+  vegeta_blue: { walk: ['stance'], block: ['fullPower', -1] },
 };
 function applyAnimOverrides() {
   for (const name in ANIM_OVERRIDES) {
@@ -1904,7 +1905,8 @@ function renderSpriteRef() {
       <span class="legend"><i></i>marks the frames where a hit can land (or where a ki blast leaves the hand).</span></div>
       <div class="sub">Rows reused for a different action than their sheet label: Goku's “Walk” row is his arms-crossed guard, so it's his block, and he walks with his fighting stance
       (in Super Saiyan the “Fighting stance” row is the same guard, so he uses his idle there). Vegeta's “Walk” row is his run, so he walks with his fighting stance;
-      he has no guard sprite, so his block holds his first fighting-stance frame.</div>`);
+      he has no guard row, so in Super Saiyan and Super Saiyan Blue his block is the last frame of his full-charge power-up (#158, arms crossed),
+      and in Base, which has no such frame, it holds his first fighting-stance frame.</div>`);
     const bar = document.createElement('div'); bar.className = 'bar';
     const btn = (label, on, fn) => { const b = document.createElement('button'); b.textContent = label; if (on) b.className = 'on'; b.onclick = fn; bar.appendChild(b); };
     for (const k of ROSTER) btn(CHARS[k].name, state.ch === k, () => { state.ch = k; render(); });
