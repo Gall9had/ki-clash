@@ -98,13 +98,15 @@ Everything settled for the game up to 16 Dec 2026, gathered from our conversatio
 ## In the game (`index.html`)
 
 - **Goku is playable as his 3D model,** with Kaito as the CLASSIC costume. The stick figure runs the moves underneath and drives the model's skeleton.
-- **The game doesn't use the costume system yet:** Goku is the DBFZ gi in base, SSJ and SSJ3. The viewer's costumes come in later.
+- **Goku powers up through his real chain:** SSJ → SSJ2 → SSJ3 → SSG → SSB, one press per step; pressing at SSB powers down. Classic Kaito keeps Super Spirit 1–3.
+  - Costs and drain: SSJ 1 bar (drain 10), SSJ2 1 bar (17.5), SSJ3 2 bars (24), SSG 1 bar (12; calm god ki), SSB 2 bars (20).
+  - Partial SSJ shows during every power-up, as decided: its hair starts in the old form's colour and switches to the new one partway; from base it stays black and snaps at the end.
+- **The game doesn't use the costume system yet:** Goku plays in the DBFZ gi. The viewer's costumes come in later.
 - **Damage states (planned):** damaged gis like Torn Gi and Battle Damage could appear when a fighter takes enough damage, instead of only being picked.
 - **Stages:** Wasteland, West City, Island, Space, Galactic Arena, Destroyed Planet and World Tournament.
 
 ## Open questions
 
-- **Goku's power-ups:** keep the game's three (SSJ2 shown as SSJ with sparks), or switch to his real chain (SSJ, SSJ2, SSJ3, SSG, SSB)? Note that a real SSJ2 model now exists.
 - **Damage-state cut-offs:** one stage at 50% HP, or two (around 60% and 30%)?
 - **SAB jacket:** keep it on all fight, or play an animation of taking it off first?
 - **Remove the Xenoverse and Sparking Zero models from the other characters too,** or only Goku's?

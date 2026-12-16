@@ -252,7 +252,11 @@ const CHARS = [
 // A character with a model set can be played as its 3D model; its original stick figure stays as the CLASSIC costume.
 // forms: model per form tier (-1 = base). The stick-figure rig still runs underneath and drives the model's bones.
 const MODEL_SETS = {
-  kaito: { name: 'GOKU', costume: 'DBFZ', forms: { '-1': 'dbfz_goku_base_updated.glb', 0: 'dbfz_goku_ssj_updated.glb', 1: 'dbfz_goku_ssj_updated.glb', 2: 'dbfz_goku_ssj3_buu_saga_manga_style.glb' } },
+  // Goku plays his real chain (SSJ, SSJ2, SSJ3, SSG, SSB; formList below); the classic stick figure keeps Super Spirit 1-3.
+  // partial: the half-risen hair model shown while powering up; hair: each tier's hair colour, painted onto the partial (-1 = its own black)
+  kaito: { name: 'GOKU', costume: 'DBFZ', formList: 'goku',
+    forms: { '-1': 'dbfz_goku_base_updated.glb', 0: 'dbfz_goku_ssj_updated.glb', 1: 'dbfz_goku_ssj2.glb', 2: 'dbfz_goku_ssj3_buu_saga_manga_style.glb', 3: 'dbfz_goku_ssg.glb', 4: 'dbfz_goku_ssb.glb' },
+    partial: 'dbfz_goku_partial_ssj.glb', hair: { '-1': null, 0: 0xf4ec9c, 1: 0xfcf4bc, 2: 0xf4ec9c, 3: 0xec0454, 4: 0x1484a4 } },
 };
 const modelBuf = {};   // file -> Promise<ArrayBuffer>, parsed fresh for each fighter so two fighters never share bones
 function fetchModel(file) {
@@ -631,22 +635,62 @@ class Fighter {
     this.barrier = new THREE.Mesh(GEO_SPH, glowMat(def.aura, 0.3));
     this.barrier.scale.setScalar(1.7 * def.scale); this.barrier.position.y = 0.3 * def.scale; this.barrier.visible = false;
     this.root.add(this.barrier);
-    if (def.modelSet) this.useModel(this.modelForTier());
+    if (def.modelSet) { this.useModel(this.modelForTier()); this.preloadModels(); }
   }
   // ---- 3D model: loaded async; the stick figure shows until it arrives, then hides and drives the model's bones
-  useModel(file) {
-    if (!file || this.modelFile === file) return;
-    this.modelFile = file; const want = file;
-    loadModelInstance(file).then(m => {
-      if (this.modelFile !== want || !this.root.parent) return;
-      if (this.model) { this.root.remove(this.model); disposeObj(this.model); }
+  // each model is parsed once per fighter and kept, so form swaps (and the partial mid-transform) are instant after the first load
+  modelInst(file) {
+    this.models ||= {};
+    if (!this.models[file]) this.models[file] = loadModelInstance(file).then(m => {
       m.traverse(n => { if (n.isMesh) { n.frustumCulled = false; (Array.isArray(n.material) ? n.material : [n.material]).forEach(mt => { if (mt.metalness > 0 && !mt.metalnessMap) mt.metalness = 0; }); } });
       const rig = findRig(m), pel = rig.hipC, hd = rig.head.getWorldPosition(new V3());
       const s = 2.06 / Math.max(1e-6, hd.y - rig.minY);   // feet to head as tall as the stick figure's (legs 1.0 + head 1.06)
       const footOff = (pel.y - rig.minY) * s - 1.0;        // shorter legs than the stick figure: lift so the feet still touch the ground
       m.scale.setScalar(s); m.position.set(-pel.x * s, -pel.y * s + footOff, -pel.z * s);
+      return { m, rig };
+    });
+    return this.models[file];
+  }
+  preloadModels() {
+    const ms = this.baseDef.modelSet; if (!ms) return;
+    for (const f of new Set([...Object.values(ms.forms), ms.partial].filter(Boolean))) this.modelInst(f).catch(() => {});
+  }
+  useModel(file, hair) {
+    if (!file) return;
+    if (this.modelFile === file) { if (hair !== undefined) this.paintHair(hair); return; }
+    this.modelFile = file; const want = file;
+    this.modelInst(file).then(({ m, rig }) => {
+      if (this.modelFile !== want || !this.root.parent) return;
+      if (this.model) this.root.remove(this.model);
       this.model = m; this.rig = rig; this.root.add(m);
+      if (hair !== undefined) this.paintHair(hair);
     }).catch(e => console.error('model', file, e));
+  }
+  // partial model only: repaint its hair swatch (bottom right of the sheet) in a form's hair colour; null = its own black
+  paintHair(col) {
+    const m = this.model; if (!m || this.modelFile !== (this.baseDef.modelSet || {}).partial) return;
+    m.traverse(n => { if (!n.isMesh || !n.material || n.material.name !== 'Hair' || !n.material.map) return;
+      const mt = n.material, ud = mt.userData;
+      ud.orig ||= { map: mt.map, em: mt.emissiveMap }; ud.tex ||= {};
+      if (col == null) { mt.map = ud.orig.map; mt.emissiveMap = ud.orig.em; mt.needsUpdate = true; return; }
+      if (!ud.tex[col]) {
+        const img = ud.orig.map.image, W = img.width, H = img.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+        const x0 = Math.round(0.5 * W), y0 = Math.round(0.73 * H), d = g.getImageData(x0, y0, W - x0, H - y0), p = d.data;
+        const r = (col >> 16) & 255, gg = (col >> 8) & 255, b = col & 255;
+        for (let i = 0; i < p.length; i += 4) { const k = 0.7 + 0.3 * clamp((p[i] - 4) / 32, 0, 1); p[i] = r * k; p[i + 1] = gg * k; p[i + 2] = b * k; }   // keeps the swatch's darker shading teeth
+        g.putImageData(d, x0, y0);
+        const t = new THREE.CanvasTexture(cv), o = ud.orig.map;
+        t.flipY = o.flipY; t.encoding = o.encoding; t.wrapS = o.wrapS; t.wrapT = o.wrapT; t.anisotropy = o.anisotropy;
+        ud.tex[col] = t;
+      }
+      mt.map = ud.tex[col]; if (ud.orig.em) mt.emissiveMap = ud.tex[col]; mt.needsUpdate = true;
+    });
+  }
+  disposeModels() {
+    for (const k in this.models || {}) this.models[k].then(({ m }) => { if (m.parent) m.parent.remove(m); disposeObj(m);
+      m.traverse(n => { const ud = n.material && n.material.userData; if (ud && ud.tex) for (const c in ud.tex) ud.tex[c].dispose(); }); }).catch(() => {});
+    this.models = {}; this.model = null;
   }
   modelForTier() { const ms = this.baseDef.modelSet; return ms && (ms.forms[this.formTier] || ms.forms[-1]); }
   hideStickFigure() {
@@ -1016,7 +1060,7 @@ class Fighter {
     return true;
   }
   applyForm(tier) {
-    const F = FORMS[this.baseDef.id][tier];
+    const F = formsOf(this.baseDef)[tier];
     this.form = F; this.formTier = tier; this.def = formDef(this.baseDef, F);
     if (F.hairStyle) this.setHair(F.hairStyle);
     this.applyBodyTones();
@@ -1198,7 +1242,7 @@ class Fighter {
     if (kind === 'form') {
       sk = nextFormSkill(this);
       if (!sk) { if (this.form) { this.revertForm(); return true; } return false; }   // already at max: 3 powers down
-      if (FORMS[this.baseDef.id][sk.tier].hpDrain && this.hp <= this.def.hp * 0.3) { if (this.isPlayer) popText(this.center, 'TOO HURT', '#ff4b5c', 15); return false; }
+      if (formsOf(this.baseDef)[sk.tier].hpDrain && this.hp <= this.def.hp * 0.3) { if (this.isPlayer) popText(this.center, 'TOO HURT', '#ff4b5c', 15); return false; }
     } else sk = SKILLS[this.def.id][kind];
     if (this.ki < sk.cost) { if (this.isPlayer) kiWarn(); return false; }
     this.ki -= sk.cost; this.state = 'skill'; this.stateT = 0;
@@ -1808,6 +1852,22 @@ const FORMS = {
       stats: { scale: 0.92, speed: 1.3 }, blast: { dmg: 1.2, speed: 1.5, cd: 0.8, homing: 1.4 } },
   ],
 };
+// forms that belong to a 3D model rather than the stick figure (indexed like FORMS; hairStyle only shows if the model fails to load)
+const MODEL_FORMS = {
+  goku: [
+    { name: 'Super Saiyan', cost: 100, hair: 0xffe14a, aura: 0xffe14a, eyes: 0x1fc9b8, power: 1.15, drain: 10,
+      hairStyle: 'kaito_ss', stats: { speed: 1.12 } },
+    { name: 'Super Saiyan 2', cost: 100, hair: 0xfff070, aura: 0xfff27a, eyes: 0x1fc9b8, power: 1.3, drain: 17.5, sparks: true,
+      hairStyle: 'kaito_ss2', stats: { speed: 1.2 } },
+    { name: 'Super Saiyan 3', cost: 200, hair: 0xffd23a, aura: 0xffc83a, eyes: 0x1fc9b8, power: 1.5, drain: 24, sparks: true,
+      hairStyle: 'kaito_ss3', stats: { speed: 1.25 } },
+    // god ki is calm: stronger than SSJ3 for far less drain
+    { name: 'Super Saiyan God', cost: 100, hair: 0xec0454, aura: 0xff3a5a, eyes: 0xd0103a, power: 1.55, drain: 12,
+      hairStyle: 'kaito_ss', stats: { speed: 1.3 } },
+    { name: 'Super Saiyan Blue', cost: 200, hair: 0x1aa0d0, aura: 0x3ad0ff, eyes: 0x1a7ad0, power: 1.7, drain: 20,
+      hairStyle: 'kaito_ss', stats: { speed: 1.35 } },
+  ],
+};
 function formDef(base, F) {
   const s = F.stats || {}, fb = F.blast || {}, d = Object.assign({}, base), b = Object.assign({}, base.blast);
   if (s.speed) d.speed = base.speed * s.speed;
@@ -1822,12 +1882,18 @@ function formDef(base, F) {
   d.blast = b; d.aura = F.aura; d.tough = !!F.tough; d.trail = !!F.trail; d.bulk = F.bulk || 1;
   return d;
 }
-function makeFormSkill(id, tier) {
-  const F = FORMS[id][tier], T = tier === 0 ? 0.7 : 0.5;
+function makeFormSkill(list, tier) {
+  const F = list[tier], T = tier === 0 ? 0.7 : 0.5;
   return { name: F.name, cost: F.cost, dur: T + 0.45, armor: true, tier,
-    start(f) { f.invulnT = T + 0.5; },
+    start(f) { f.invulnT = T + 0.5;
+      // 3D model with a partial form: the hair rises through it, in the old form's colour first
+      const ms = f.baseDef.modelSet; if (ms && ms.partial && f.model) f.useModel(ms.partial, ms.hair[f.formTier]); },
+    end(f) { if (f.baseDef.modelSet) f.useModel(f.modelForTier()); },   // cut short before the form landed: back to the current form's model
     update(f, s, dt) {
       hold(f, dt, 10);
+      // partway through, the partial's hair takes the new form's colour (from base it stays black and snaps at the end)
+      const ms = f.baseDef.modelSet;
+      if (ms && ms.partial && f.formTier >= 0 && at(s, T * 0.55)) f.useModel(ms.partial, ms.hair[tier]);
       if (s.t < T) {
         f.setPose('charge', 12); f.auraTarget = 0.55; shake(0.05);
         if (Math.random() < dt * 40) fxRise(f.center, F.aura);
@@ -1842,10 +1908,14 @@ function makeFormSkill(id, tier) {
       }
     } };
 }
-const FORM_LABEL = { kaito: 'Super Spirit 1-3', vex: 'Super Spirit 1-3', nyx: '2nd, 3rd, Final', riven: 'Kaioken, x4, x10', gorr: 'Giant, Orange' };
+const FORM_LABEL = { kaito: 'Super Spirit 1-3 (GOKU: SSJ to SSB)', vex: 'Super Spirit 1-3', nyx: '2nd, 3rd, Final', riven: 'Kaioken, x4, x10', gorr: 'Giant, Orange' };
 const FORM_SKILLS = {};
-for (const id in FORMS) FORM_SKILLS[id] = FORMS[id].map((_, t) => makeFormSkill(id, t));
-const nextFormSkill = f => FORM_SKILLS[f.baseDef.id][f.formTier + 1] || null;
+for (const id in FORMS) FORM_SKILLS[id] = FORMS[id].map((_, t) => makeFormSkill(FORMS[id], t));
+for (const id in MODEL_FORMS) FORM_SKILLS['model:' + id] = MODEL_FORMS[id].map((_, t) => makeFormSkill(MODEL_FORMS[id], t));
+// a 3D model with its own form chain uses it; everyone else uses the character's forms
+const formsOf = d => (d.modelSet && d.modelSet.formList && MODEL_FORMS[d.modelSet.formList]) || FORMS[d.id];
+const nextFormSkill = f => { const ms = f.baseDef.modelSet, k = ms && ms.formList && MODEL_FORMS[ms.formList] ? 'model:' + ms.formList : f.baseDef.id;
+  return FORM_SKILLS[k][f.formTier + 1] || null; };
 
 // ---------------- training mode ----------------
 const train = { dummy: 'stand', infKi: true, refill: true, last: null, best: null, txt: '' };
@@ -3106,7 +3176,7 @@ function showResult() {
   $('result').classList.remove('hidden');
 }
 function clearMatch() {
-  for (const f of [player, enemy]) if (f) { if (f.skill) f.endSkill(); removeObj(f.root); removeObj(f.shadow); }
+  for (const f of [player, enemy]) if (f) { if (f.skill) f.endSkill(); if (f.model) f.root.remove(f.model); f.disposeModels(); removeObj(f.root); removeObj(f.shadow); }
   projectiles.forEach(p => removeObj(p.g)); projectiles.length = 0;
   beams.forEach(b => removeObj(b.g)); beams.length = 0;
   fxList.forEach(f => removeObj(f.obj)); fxList.length = 0;
