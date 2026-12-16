@@ -109,19 +109,26 @@ def main():
     for name, v in raw.items():
         sheet = load_sheet(os.path.join(ASSETS, f'{name}_atlas.png'), True)
         assert len(sheet['frames']) == len(v['segs']), name
-        anims = {}
+        anims, labels = {}, {}
         for row in v['rows']:
             anims[LABELS[row['label']]] = row['frames']
+            labels[LABELS[row['label']]] = row['label']
         sheet['anims'] = anims
+        sheet['labels'] = labels
         data['sheets'][name] = sheet
         print(name, len(sheet['frames']), 'frames', len(anims), 'anims')
     for fx in ['auras', 'ki_blasts', 'kamehameha_beams', 'galick_final_flash_beams', 'spirit_bomb_big_bang']:
         data['fx'][fx] = load_sheet(os.path.join(ASSETS, f'effects_{fx}.png'), False)
     tpl = open(os.path.join(ROOT, 'game.html'), encoding='utf-8').read()
-    out = tpl.replace('/*__SPRITE_DATA__*/null', json.dumps(data, separators=(',', ':')))
-    dst = os.path.join(REPO, 'fighter2d.html')
-    open(dst, 'w', encoding='utf-8').write(out)
-    print('wrote', dst, os.path.getsize(dst) // 1024, 'KB')
+    tpl = tpl.replace('/*__SPRITE_DATA__*/null', json.dumps(data, separators=(',', ':')))
+    # fighter2d.html is the game; sprites2d.html is the same code opened as the sprite reference
+    for name, ref in (('fighter2d.html', 'false'), ('sprites2d.html', 'true')):
+        dst = os.path.join(REPO, name)
+        out = tpl.replace('/*__SPRITE_REF__*/false', ref)
+        if ref == 'true':
+            out = out.replace('<title>KI CLASH 2D</title>', '<title>KI CLASH 2D Sprites</title>')
+        open(dst, 'w', encoding='utf-8').write(out)
+        print('wrote', dst, os.path.getsize(dst) // 1024, 'KB')
 
 
 if __name__ == '__main__':

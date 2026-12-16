@@ -62,6 +62,10 @@ To add a stage, compress the `.glb` the same way, drop it in `stages/`, and add 
 
 Esc or P pauses the game.
 
+### Sprite reference
+
+`sprites2d.html` shows every action in the game and the exact atlas frames it plays, for each character and form. It also shows the auras, blasts, beam pieces and sphere effects each form uses. The frames where a hit can land are outlined in red, and each row has a preview playing at game speed. It's built from the same code as the game, so it always matches what the game does.
+
 ### Editing it
 
 The source is in `2d/`. Don't edit `fighter2d.html` itself, because it's generated:
@@ -70,7 +74,7 @@ The source is in `2d/`. Don't edit `fighter2d.html` itself, because it's generat
 - `2d/assets/` holds the in-game atlases: one strip per form, plus the effects sheets.
 - `2d/reference/` holds the labelled sheets showing every animation.
 - `2d/tools/anims_raw.json` maps each animation to its atlas frames. It was read off the labelled sheets by matching every labelled sprite to its frame in the atlas, pixel for pixel.
-- `2d/tools/build.py` slices the atlases, works out a body anchor and a hand point for each frame, and writes `fighter2d.html`.
+- `2d/tools/build.py` slices the atlases, works out a body anchor and a hand point for each frame, and writes `fighter2d.html` and `sprites2d.html`.
 
 After you change anything, rebuild the file:
 

@@ -18,6 +18,7 @@ canvas{position:fixed;inset:0;display:block;image-rendering:pixelated}
 // Sprite data (filled in by 2d/tools/build.py)
 // =====================================================================
 const DATA = /*__SPRITE_DATA__*/null;
+const SPRITE_REF = /*__SPRITE_REF__*/false; // true in sprites2d.html: show the sprite reference instead of the game
 
 // =====================================================================
 // Constants
@@ -139,6 +140,14 @@ function anim(sheetName, key) {
   if (a[key]) return a[key];
   for (const k of ANIM_FALLBACK[key] || []) if (a[k]) return a[k];
   return a.idle;
+}
+
+// which sheet row anim() actually ends up using for a key
+function animSource(sheetName, key) {
+  const a = DATA.sheets[sheetName].anims;
+  if (a[key]) return key;
+  for (const k of ANIM_FALLBACK[key] || []) if (a[k]) return k;
+  return 'idle';
 }
 
 // reach of a frame = how far its front edge is past the body anchor
@@ -1699,10 +1708,273 @@ updateFight = function () {
 };
 
 // =====================================================================
+// Sprite reference (sprites2d.html): every action and the frames it plays,
+// built from the same tables and timings the game uses.
+// =====================================================================
+function spriteActions(charKey, form) {
+  const ch = CHARS[charKey], sh = ch.forms[form];
+  const rows = [];
+  const add = (group, name, how, key, tpf, opts = {}) => {
+    const frames = opts.frames || anim(opts.sheet || sh, key);
+    const src = opts.frames ? null : animSource(opts.sheet || sh, key);
+    rows.push(Object.assign({ group, name, how, sheet: opts.sheet || sh, frames, tpf, src, once: false }, opts));
+  };
+  // movement
+  add('Movement', 'Idle', 'Standing still', 'idle', 9);
+  add('Movement', 'Fighting stance', 'After an attack; also the win pose', 'stance', 7);
+  add('Movement', 'Walk', 'Left / right', 'walk', 7);
+  add('Movement', 'Run', 'Double-tap forward', 'run', 5);
+  add('Movement', 'Top speed', 'Keep running for 0.6 s', 'topspeed', 4);
+  add('Movement', 'Duck', 'Down', 'duck', 1);
+  add('Movement', 'Block (ground)', 'Hold away from the opponent', 'stance', 1, { frames: [anim(sh, 'stance')[0]], note: 'first frame of Fighting stance' });
+  add('Movement', 'Block (air)', 'Hold away while flying or jumping', 'fly', 1, { frames: [anim(sh, 'fly')[0]], note: 'first frame of Flying' });
+  add('Movement', 'Jump: rising', 'Up', 'jumpRise', 6, { once: true });
+  add('Movement', 'Jump: peak', 'Top of the jump', 'jumpPeak', 1);
+  add('Movement', 'Jump: falling', 'Coming down', 'jumpFall', 1);
+  add('Movement', 'Landing', 'Touching the ground after a jump', 'land', 4, { once: true });
+  add('Movement', 'Flying', 'Up again while in the air', 'fly', 6);
+  // melee
+  const m = movesFor(charKey, sh);
+  const names = ch.combo === 'vegeta'
+    ? { c1: ['Combo hit 1', 'Tap attack'], c2: ['Combo hit 2', 'Tap attack again, forward + attack, or attack while running'], c3: ['Combo hit 3 (launcher)', 'Third tap, or up + attack'],
+        c4: ['Combo hit 4 (finisher)', 'Down + attack; ends a barrage'], a1: ['Air combo hit 1', 'Attack in the air'], a2: ['Air combo hit 2', 'Attack again in the air'], a3: ['Air combo hit 3 (spike)', 'Third air attack; ends air kicks'] }
+    : { c1: ['Jab', 'Tap attack'], c2: ['Straight punch', 'Tap attack again, forward + attack, or attack while running'], c3: ['Kick finisher', 'Third tap, or down + attack; ends a barrage'],
+        c4: ['Launcher kick', 'Up + attack'], a1: ['Air kick 1', 'Attack in the air'], a2: ['Air kick 2', 'Attack again in the air'], a3: ['Air kick 3 (spike)', 'Third air attack; ends air kicks'] };
+  const srcOf = { goku: { c1: 'combo', c2: 'combo', c3: 'combo', c4: 'combo', a1: 'airKicks', a2: 'airKicks', a3: 'airKicks' },
+    vegeta: { c1: 'combo1', c2: 'combo2', c3: 'combo3', c4: 'combo4', a1: 'air1', a2: 'air2', a3: 'air3' } }[ch.combo];
+  for (const k of ['c1', 'c2', 'c3', 'c4', 'a1', 'a2', 'a3']) {
+    const mv = m[k];
+    const hitFrames = new Set();
+    for (const [w0, w1] of mv.windows) for (let t = w0; t < w1; t++) hitFrames.add(Math.min(mv.frames.length - 1, Math.floor(t / mv.tpf)));
+    add('Melee', names[k][0], names[k][1], null, mv.tpf, { frames: mv.frames, once: true, hitFrames, srcKey: srcOf[k],
+      note: (charKey === 'goku' && (k === 'c1' || k === 'c2') ? 'first frame is the stance frame, used as wind-up; ' : '') + 'picked from "' + (DATA.sheets[sh].labels[animSource(sh, srcOf[k])] || srcOf[k]) + '"' });
+  }
+  add('Melee', 'Rush barrage', 'Hold attack on the ground', 'barrage', 3);
+  add('Melee', 'Rapid kicks', 'Hold attack in the air', 'airKicks', 3);
+  // ki
+  const fake = { sheet: sh, spam: false, spamHand: 0 };
+  const bt = Fighter.prototype.blastTiming;
+  const seq = b => ({ frames: [...b.wind, ...b.fire, ...b.rec], tpfs: [...b.wind.map(() => b.tw), ...b.fire.map(() => b.tf), ...b.rec.map(() => b.tr)], fireAt: b.wind.length });
+  { const s1 = seq(bt.call(fake)); add('Ki', 'Ki blast', 'Tap ki', null, 0, { frames: s1.frames, tpfs: s1.tpfs, once: true, hitFrames: new Set([s1.fireAt]), note: 'wind-up, fire, recover; the blast leaves the hand on the marked frame' }); }
+  fake.spam = true; fake.spamHand = 0;
+  { const s1 = seq(bt.call(fake)); add('Ki', 'Ki blast spam (hand A)', 'Tap ki again during a blast', null, 0, { frames: s1.frames, tpfs: s1.tpfs, once: true, hitFrames: new Set([s1.fireAt]) }); }
+  fake.spamHand = 1;
+  { const s1 = seq(bt.call(fake)); add('Ki', 'Ki blast spam (hand B)', 'Alternates with hand A', null, 0, { frames: s1.frames, tpfs: s1.tpfs, once: true, hitFrames: new Set([s1.fireAt]) }); }
+  add('Ki', 'Beam wind-up', 'Hold ki (needs 60 ki)', 'beamWind', 4, { once: true });
+  add('Ki', 'Beam charging', 'Keep holding ki', 'beamLoop', 5);
+  if (form >= 1) add('Ki', 'Full charge', 'Hold ki 1.3 s while transformed (needs 150 ki)', 'fullPower', 4);
+  add('Ki', 'Beam: fire start', 'Release ki', charKey === 'vegeta' ? 'beamStart' : 'beamStart', 5, { once: true });
+  add('Ki', 'Beam: firing', 'While the beam is out', 'beamFire', 4);
+  add('Ki', 'Beam: end', 'Beam finishes', 'beamEnd', 6, { once: true });
+  add('Ki', 'Beam in the air: fire start', 'Release ki while airborne', 'airBeamStart', 5, { once: true });
+  add('Ki', 'Beam in the air: firing', '', 'airBeamFire', 4);
+  add('Ki', 'Beam in the air: end', '', 'airBeamEnd', 6, { once: true });
+  if (form >= 1) {
+    if (charKey === 'vegeta') add('Ki', 'Final Flash: fire start', 'Release a full charge', 'ffStart', 5, { once: true });
+    add('Ki', (charKey === 'vegeta' ? 'Final Flash' : 'Super Kamehameha') + ': firing', 'Release a full charge', 'fullBeamFire', 4);
+    add('Ki', (charKey === 'vegeta' ? 'Final Flash' : 'Super Kamehameha') + ': end', '', 'fullBeamEnd', 6, { once: true });
+  }
+  add('Ki', 'Charge ki', 'Hold charge', 'charge', 5);
+  if (form < 2) add('Ki', 'Transform to ' + FORM_NAMES[form + 1].toLowerCase().replace(/\b\w/g, c => c.toUpperCase()), 'Transform (1 ki bar)', 'transform', 8, { sheet: ch.forms[form + 1], once: true, note: 'frames come from the ' + FORM_NAMES[form + 1].toLowerCase() + ' sheet' });
+  add('Ki', ch.sphereName.replace(/\b(\w)(\w*)/g, (a, b, c) => b + c.toLowerCase()) + ': wind-up', 'Attack + ki together (needs 200 ki)', 'sphereWind', 6, { once: true });
+  add('Ki', '…charging', '', 'sphereCharge', 6);
+  add('Ki', '…throw', '', 'sphereThrow', 6, { once: true });
+  add('Ki', '…recover', '', 'sphereRecover', 6, { once: true });
+  // getting hit
+  add('Damage', 'Getting hit', 'Hit by a normal attack', 'hit', 4, { once: true });
+  add('Damage', 'Caught in a beam', 'Standing in an enemy beam', 'hit', 3, { frames: anim(sh, 'hit').slice(0, 2), note: 'first two frames of Getting hit' });
+  add('Damage', 'Knocked down: launched', 'Launchers, finishers, KO', 'launched', 4, { once: true });
+  add('Damage', 'Knocked down: flying back', 'Near the top of the arc', 'flyback', 1);
+  add('Damage', 'Knocked down: falling', 'Coming down', 'falling', 1);
+  add('Damage', 'Lying down / KO', 'On the ground', 'getup', 1, { frames: [anim(sh, 'getup')[0]], note: 'first frame of the get-up row' });
+  add('Damage', 'Getting up', 'After lying down', 'getup', 5, { frames: anim(sh, 'getup').slice(1), once: true, note: 'rest of the get-up row' });
+  return rows;
+}
+
+function renderSpriteRef() {
+  document.title = 'KI CLASH 2D Sprites';
+  view.style.display = 'none';
+  document.body.style.overflow = 'auto';
+  document.body.style.userSelect = 'text';
+  const css = document.createElement('style');
+  css.textContent = `
+  canvas{position:static!important;inset:auto!important;display:block}
+  body{background:#0d0b16;color:#ece6d6;font:14px/1.45 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+  .wrap{max-width:1500px;margin:0 auto;padding:24px 28px 60px}
+  h1{font:italic 40px Impact,"Arial Black",sans-serif;letter-spacing:1px;color:#ffc234;margin-bottom:4px}
+  .sub{color:#b2a9c4;margin-bottom:18px;max-width:900px}
+  .bar{position:sticky;top:0;z-index:5;background:#0d0b16ee;padding:10px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #2a2540;margin-bottom:14px}
+  .bar button{background:#1c1830;color:#ece6d6;border:1px solid #3a3456;border-radius:6px;padding:6px 14px;font:inherit;cursor:pointer}
+  .bar button.on{background:#ffc234;color:#1a1020;border-color:#ffc234;font-weight:bold}
+  .bar .sep{width:1px;height:24px;background:#3a3456;margin:0 6px}
+  .bar label{color:#b2a9c4;display:flex;gap:6px;align-items:center;cursor:pointer}
+  h2{font:24px Impact,"Arial Black",sans-serif;color:#62e3ff;margin:26px 0 8px;letter-spacing:1px}
+  table{border-collapse:collapse;width:100%}
+  td{border-top:1px solid #241f38;padding:8px 10px;vertical-align:middle}
+  td.name{width:230px}
+  td.name b{display:block;color:#fff}
+  td.name .how{color:#b2a9c4;font-size:12.5px}
+  td.name .src{color:#7f7899;font-size:11.5px;margin-top:3px}
+  td.prev{width:120px;text-align:center}
+  .frames{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap}
+  .fr{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .fr canvas{background:#1a1629;border-radius:4px;image-rendering:pixelated}
+  .fr.hit canvas{outline:2px solid #ff5a3a}
+  .fr span{font-size:11px;color:#8a83a3}
+  .fr.hit span{color:#ff8a6a}
+  .fx{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
+  .fxgroup{background:#151227;border:1px solid #241f38;border-radius:8px;padding:10px 12px}
+  .fxgroup h3{font-size:13px;color:#ffc234;margin-bottom:6px;font-weight:bold}
+  .legend{color:#b2a9c4;font-size:12.5px}
+  .legend i{display:inline-block;width:12px;height:12px;outline:2px solid #ff5a3a;border-radius:2px;margin:0 4px -2px 0}`;
+  document.head.appendChild(css);
+  const wrap = document.createElement('div'); wrap.className = 'wrap'; document.body.appendChild(wrap);
+  const state = { ch: 'goku', form: 0, zoom: 2, anchor: false };
+  try { Object.assign(state, JSON.parse(localStorage.getItem('kiclash-sprite-ref') || '{}')); } catch (e) {}
+  const previews = [];
+
+  // draw one character frame into a canvas, feet on the bottom edge
+  function frameCanvas(sheetName, idx, zoom, anchor) {
+    const sh = DATA.sheets[sheetName], f = sh.frames[idx];
+    const c = document.createElement('canvas');
+    c.width = f[1] * zoom; c.height = sh.h * zoom;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+    x.drawImage(IMG[sheetName], f[0], 0, f[1], sh.h, 0, 0, f[1] * zoom, sh.h * zoom);
+    if (anchor) { x.fillStyle = 'rgba(98,227,255,0.8)'; x.fillRect(Math.round(f[2] * zoom), 0, 1, c.height); x.fillStyle = 'rgba(255,90,58,0.9)'; x.fillRect(f[5] * zoom - 2, f[6] * zoom - 2, 4, 4); }
+    return c;
+  }
+  function fxCanvas(sheetName, idx, zoom) {
+    const sh = DATA.fx[sheetName], f = sh.frames[idx];
+    const c = document.createElement('canvas'); const h = f[4] - f[3];
+    c.width = f[1] * zoom; c.height = h * zoom;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+    x.drawImage(IMG['fx_' + sheetName], f[0], f[3], f[1], h, 0, 0, f[1] * zoom, h * zoom);
+    return c;
+  }
+  function framesEl(list, zoom) {
+    const d = document.createElement('div'); d.className = 'frames';
+    for (const it of list) { const e = document.createElement('div'); e.className = 'fr' + (it.hit ? ' hit' : ''); e.appendChild(it.canvas); const sp = document.createElement('span'); sp.textContent = it.label; e.appendChild(sp); d.appendChild(e); }
+    return d;
+  }
+
+  function render() {
+    try { localStorage.setItem('kiclash-sprite-ref', JSON.stringify(state)); } catch (e) {}
+    previews.length = 0;
+    wrap.innerHTML = '';
+    const ch = CHARS[state.ch], sh = ch.forms[state.form];
+    wrap.insertAdjacentHTML('beforeend', `<h1>KI CLASH 2D · SPRITES</h1>
+      <div class="sub">Every action in <b>fighter2d.html</b> and the exact atlas frames it plays, in order, read from the game's own animation and move tables.
+      The number under a frame is its index in <code>2d/assets/${sh}_atlas.png</code>. The preview on the right plays it at game speed.
+      <span class="legend"><i></i>marks the frames where a hit can land (or where a ki blast leaves the hand).</span></div>`);
+    const bar = document.createElement('div'); bar.className = 'bar';
+    const btn = (label, on, fn) => { const b = document.createElement('button'); b.textContent = label; if (on) b.className = 'on'; b.onclick = fn; bar.appendChild(b); };
+    for (const k of ROSTER) btn(CHARS[k].name, state.ch === k, () => { state.ch = k; render(); });
+    bar.appendChild(Object.assign(document.createElement('span'), { className: 'sep' }));
+    FORM_NAMES.forEach((n, i) => btn(n, state.form === i, () => { state.form = i; render(); }));
+    bar.appendChild(Object.assign(document.createElement('span'), { className: 'sep' }));
+    [1, 2, 3].forEach(z => btn(z + '×', state.zoom === z, () => { state.zoom = z; render(); }));
+    const lab = document.createElement('label'); lab.innerHTML = `<input type="checkbox" ${state.anchor ? 'checked' : ''}> show body anchor (blue) and hand point (red)`;
+    lab.querySelector('input').onchange = e => { state.anchor = e.target.checked; render(); };
+    bar.appendChild(lab);
+    wrap.appendChild(bar);
+
+    const rows = spriteActions(state.ch, state.form);
+    let table = null, group = null;
+    for (const r of rows) {
+      if (r.group !== group) {
+        group = r.group;
+        wrap.insertAdjacentHTML('beforeend', `<h2>${group.toUpperCase()}</h2>`);
+        table = document.createElement('table'); wrap.appendChild(table);
+      }
+      const tr = document.createElement('tr');
+      const srcLabel = r.src ? (DATA.sheets[r.sheet].labels[r.src] || r.src) : null;
+      const fellBack = r.src && r.key !== undefined && false;
+      let srcTxt = '';
+      if (srcLabel) srcTxt = 'Sheet row: “' + srcLabel + '”';
+      if (r.note) srcTxt += (srcTxt ? ' · ' : '') + r.note;
+      const tpfTxt = r.tpfs ? 'variable speed' : (r.frames.length > 1 ? r.tpf + ' ticks/frame' + (r.once ? ', plays once' : ', loops') : 'single frame');
+      tr.innerHTML = `<td class="name"><b>${r.name}</b><div class="how">${r.how || ''}</div><div class="src">${srcTxt}${srcTxt ? ' · ' : ''}${tpfTxt}</div></td><td class="strip"></td><td class="prev"></td>`;
+      const items = r.frames.map((idx, i) => ({ canvas: frameCanvas(r.sheet, idx, state.zoom, state.anchor), label: '#' + idx, hit: r.hitFrames && r.hitFrames.has(i) }));
+      tr.querySelector('.strip').appendChild(framesEl(items, state.zoom));
+      // animated preview
+      const pc = document.createElement('canvas');
+      const shd = DATA.sheets[r.sheet];
+      const maxW = Math.max(...r.frames.map(i => shd.frames[i][1]));
+      const maxA = Math.max(...r.frames.map(i => shd.frames[i][2])), maxR = Math.max(...r.frames.map(i => shd.frames[i][1] - shd.frames[i][2]));
+      pc.width = (maxA + maxR + 4) * 2; pc.height = (shd.h + 2) * 2;
+      pc.style.imageRendering = 'pixelated'; pc.style.background = '#1a1629'; pc.style.borderRadius = '4px';
+      tr.querySelector('.prev').appendChild(pc);
+      previews.push({ c: pc, r, ax: maxA + 2 });
+      table.appendChild(tr);
+    }
+
+    // effects for this character and form
+    wrap.insertAdjacentHTML('beforeend', `<h2>EFFECTS · ${ch.name} ${FORM_NAMES[state.form]}</h2>`);
+    const fx = document.createElement('div'); fx.className = 'fx'; wrap.appendChild(fx);
+    const grp = (title, sheet, idxs, labels) => {
+      const g = document.createElement('div'); g.className = 'fxgroup';
+      g.innerHTML = `<h3>${title}</h3>`;
+      g.appendChild(framesEl(idxs.map((i, k) => ({ canvas: fxCanvas(sheet, i, state.zoom), label: (labels ? labels[k] + ' ' : '') + '#' + i })), state.zoom));
+      const s2 = document.createElement('div'); s2.style.cssText = 'font-size:11px;color:#7f7899;margin-top:4px'; s2.textContent = 'effects_' + sheet + '.png'; g.appendChild(s2);
+      fx.appendChild(g);
+    };
+    grp('Aura (charging, transforming, top speed)', 'auras', ch.auras[state.form]);
+    if (state.form < 2) grp('Transformation lightning', 'auras', [12, 13, 14, 15, 16]);
+    grp('Ki blast in flight', 'ki_blasts', ch.blast.fly);
+    grp('Hit spark / blast impact', 'ki_blasts', [9]);
+    const beam = ch.beams[state.form];
+    const ballSheet = sp => sp.ballSheet || (sp.sheet === 'galick_final_flash_beams' && sp.ball[0] > 30 ? 'galick_final_flash_beams' : sp.sheet === 'galick_final_flash_beams' ? 'kamehameha_beams' : sp.sheet);
+    const beamGroup = (title, sp) => {
+      grp(title + ': charge ball at the hands', ballSheet(sp), sp.ball);
+      sp.sets.forEach((set, i) => {
+        const idx = [], lbl = [];
+        idx.push(set[0]); lbl.push('start');
+        if (set[1] >= 0) { idx.push(set[1]); lbl.push('body (tiled)'); }
+        idx.push(set[2]); lbl.push('head');
+        grp(title + ': pieces, flicker ' + (i + 1) + (set[1] < 0 ? ' (body = right-most ' + (-set[1]) + ' px of start, tiled)' : ''), sp.sheet, idx, lbl);
+      });
+    };
+    beamGroup(beam.name, beam);
+    if (state.form >= 1) beamGroup(ch.superBeam.name, ch.superBeam);
+    if (ch.sphere === 'spiritbomb') {
+      grp('Spirit Bomb growing while charging', 'spirit_bomb_big_bang', [12, 14, 16, 17]);
+      grp('Spirit Bomb thrown', 'spirit_bomb_big_bang', [18, 19]);
+      grp('Spirit Bomb explosion', 'spirit_bomb_big_bang', [20, 18, 19, 10, 11, 21]);
+    } else {
+      grp('Big Bang charging in the hand', 'spirit_bomb_big_bang', [4, 5]);
+      grp('Big Bang in flight', 'spirit_bomb_big_bang', [0, 1, 2, 3]);
+      grp('Big Bang explosion', 'spirit_bomb_big_bang', [7, 8, 9, 10, 11]);
+    }
+    wrap.insertAdjacentHTML('beforeend', `<div class="sub" style="margin-top:22px">Open <b>fighter2d.html</b> to play. This page is generated by <code>python3 2d/tools/build.py</code> along with the game.</div>`);
+  }
+
+  let t = 0;
+  function loop() {
+    requestAnimationFrame(loop);
+    t++;
+    for (const p of previews) {
+      const { r, c } = p, shd = DATA.sheets[r.sheet];
+      const tp = r.tpfs || r.frames.map(() => Math.max(1, r.tpf));
+      const total = tp.reduce((a, b) => a + b, 0) + (r.once ? 30 : 0);
+      let tt = t % Math.max(1, total), i = 0;
+      while (i < r.frames.length - 1 && tt >= tp[i]) { tt -= tp[i]; i++; }
+      const f = shd.frames[r.frames[i]];
+      const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+      x.clearRect(0, 0, c.width, c.height);
+      x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillRect(0, c.height - 2, c.width, 2);
+      x.drawImage(IMG[r.sheet], f[0], 0, f[1], shd.h, (p.ax - f[2]) * 2, 0, f[1] * 2, shd.h * 2);
+      if (r.hitFrames && r.hitFrames.has(i)) { x.strokeStyle = '#ff5a3a'; x.lineWidth = 2; x.strokeRect(1, 1, c.width - 2, c.height - 2); }
+    }
+  }
+  render();
+  loop();
+}
+
+// =====================================================================
 // Boot
 // =====================================================================
-resize();
-loadImages().then(() => { buildStage(0); requestAnimationFrame(frame); });
+if (SPRITE_REF) loadImages().then(renderSpriteRef);
+else { resize(); loadImages().then(() => { buildStage(0); requestAnimationFrame(frame); }); }
 </script>
 </body>
 </html>
