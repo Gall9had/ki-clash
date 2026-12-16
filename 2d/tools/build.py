@@ -2,7 +2,7 @@
 
 Run from the repo root:  python3 2d/tools/build.py
 """
-import base64, json, os
+import base64, io, json, os
 from collections import deque
 from PIL import Image
 import numpy as np
@@ -92,27 +92,89 @@ def frame_info(rgba, with_anchor):
     return [round(ax, 1), top, bottom, fx, round(fy, 1)]
 
 
-def load_sheet(path, with_anchor):
-    im = Image.open(path).convert('RGBA')
+def load_sheet(path, with_anchor, image=None):
+    im = image if image is not None else Image.open(path).convert('RGBA')
     arr = np.array(im)
     frames = []
     for x0, x1 in segments(arr[:, :, 3] > 0):
         frames.append([x0, x1 - x0] + frame_info(arr[:, x0:x1], with_anchor))
-    with open(path, 'rb') as f:
-        uri = 'data:image/png;base64,' + base64.b64encode(f.read()).decode()
-    return {'img': uri, 'h': im.height, 'frames': frames}
+    if image is not None:
+        buf = io.BytesIO(); im.save(buf, 'PNG', optimize=True); raw = buf.getvalue()
+    else:
+        with open(path, 'rb') as f:
+            raw = f.read()
+    return {'img': 'data:image/png;base64,' + base64.b64encode(raw).decode(), 'h': im.height, 'frames': frames}
+
+
+def load_palette(path):
+    pal = json.load(open(path))
+    out = {}
+    for group, m in pal.items():
+        if group.startswith('_'):
+            continue
+        for k, v in m.items():
+            out[tuple(map(int, k.split(',')))] = tuple(map(int, v.split(',')))
+    return out
+
+
+def recolor(arr, mapping):
+    out = arr.copy()
+    rgb = arr[:, :, :3]
+    for src, dst in mapping.items():
+        m = (rgb[:, :, 0] == src[0]) & (rgb[:, :, 1] == src[1]) & (rgb[:, :, 2] == src[2]) & (arr[:, :, 3] > 0)
+        out[m, :3] = dst
+    return out
+
+
+def ssj_hair_to_base(arr, body_map):
+    """Recolour Super Saiyan frames for Base: body colours through the Base palette, the gold hair
+    onto the Base hair ramp by brightness."""
+    ramp = [(14, 14, 16), (24, 24, 26), (35, 35, 35), (53, 53, 48), (84, 84, 78)]
+    out = recolor(arr, body_map)
+    rgb = arr[:, :, :3].astype(int)
+    r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
+    keys = np.array([k for k in body_map]) if body_map else np.zeros((0, 3))
+    is_body = np.zeros(r.shape, bool)
+    for k in body_map:
+        is_body |= (r == k[0]) & (g == k[1]) & (b == k[2])
+    # SSJ hair: yellows and oranges (red >= green > blue, clearly saturated)
+    hair = (arr[:, :, 3] > 0) & ~is_body & (r >= g) & (g > b + 25) & (r > 110)
+    lum = 0.3 * r + 0.59 * g + 0.11 * b
+    idx = np.clip(((lum - 60) / 200 * len(ramp)).astype(int), 0, len(ramp) - 1)
+    for i, c in enumerate(ramp):
+        out[hair & (idx == i), :3] = c
+    return out
 
 
 def main():
     raw = json.load(open(os.path.join(ROOT, 'tools', 'anims_raw.json')))
     data = {'sheets': {}, 'fx': {}}
+    base_pal = load_palette(os.path.join(ROOT, 'tools', 'vegeta_base_palette.json'))
     for name, v in raw.items():
-        sheet = load_sheet(os.path.join(ASSETS, f'{name}_atlas.png'), True)
-        assert len(sheet['frames']) == len(v['segs']), name
+        path = os.path.join(ASSETS, f'{name}_atlas.png')
+        image = None
+        if name == 'vegeta_base':
+            # Recolour Base Vegeta, and add a guard: he has none in Base, so take his Super Saiyan
+            # guard (frames 145 and 146 of that sheet) with the hair recoloured to his Base hair.
+            arr = recolor(np.array(Image.open(path).convert('RGBA')), base_pal)
+            ssj = np.array(Image.open(os.path.join(ASSETS, 'vegeta_ssj_atlas.png')).convert('RGBA'))
+            ssegs = segments(ssj[:, :, 3] > 0)
+            parts = [arr]
+            for i in (145, 146):
+                x0, x1 = ssegs[i]
+                gap = np.zeros((arr.shape[0], 3, 4), np.uint8)
+                parts += [gap, ssj_hair_to_base(ssj[:, x0:x1], base_pal)]
+            image = Image.fromarray(np.concatenate(parts, axis=1))
+        sheet = load_sheet(path, True, image)
+        n_extra = len(sheet['frames']) - len(v['segs'])
+        assert n_extra == (2 if name == 'vegeta_base' else 0), name
         anims, labels = {}, {}
         for row in v['rows']:
             anims[LABELS[row['label']]] = row['frames']
             labels[LABELS[row['label']]] = row['label']
+        if name == 'vegeta_base':
+            anims['guard'] = [len(v['segs']), len(v['segs']) + 1]
+            labels['guard'] = 'Super Saiyan guard (#145, #146) with Base hair, added at build time'
         sheet['anims'] = anims
         sheet['labels'] = labels
         data['sheets'][name] = sheet
