@@ -106,11 +106,11 @@ def load_sheet(path, with_anchor, image=None):
     return {'img': 'data:image/png;base64,' + base64.b64encode(raw).decode(), 'h': im.height, 'frames': frames}
 
 
-def load_palette(path):
+def load_palette(path, skip=()):
     pal = json.load(open(path))
     out = {}
     for group, m in pal.items():
-        if group.startswith('_'):
+        if group.startswith('_') or group in skip:
             continue
         for k, v in m.items():
             out[tuple(map(int, k.split(',')))] = tuple(map(int, v.split(',')))
@@ -129,7 +129,7 @@ def recolor(arr, mapping):
 def ssj_hair_to_base(arr, body_map):
     """Recolour Super Saiyan frames for Base: body colours through the Base palette, the gold hair
     onto the Base hair ramp by brightness."""
-    ramp = [(14, 14, 16), (24, 24, 26), (35, 35, 35), (53, 53, 48), (84, 84, 78)]
+    ramp = [(6, 6, 6), (6, 6, 6), (6, 6, 6), (35, 35, 35), (53, 53, 44)]
     out = recolor(arr, body_map)
     rgb = arr[:, :, :3].astype(int)
     r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
@@ -149,7 +149,10 @@ def ssj_hair_to_base(arr, body_map):
 def main():
     raw = json.load(open(os.path.join(ROOT, 'tools', 'anims_raw.json')))
     data = {'sheets': {}, 'fx': {}}
-    base_pal = load_palette(os.path.join(ROOT, 'tools', 'vegeta_base_palette.json'))
+    vpal = os.path.join(ROOT, 'tools', 'vegeta_base_palette.json')
+    base_pal = load_palette(vpal, skip=('hair_ssj', 'hair_blue'))
+    form_pal = {'vegeta_ssj': load_palette(vpal, skip=('hair', 'hair_blue')),
+                'vegeta_blue': load_palette(vpal, skip=('hair', 'hair_ssj'))}
     for name, v in raw.items():
         path = os.path.join(ASSETS, f'{name}_atlas.png')
         image = None
@@ -165,6 +168,10 @@ def main():
                 gap = np.zeros((arr.shape[0], 3, 4), np.uint8)
                 parts += [gap, ssj_hair_to_base(ssj[:, x0:x1], base_pal)]
             image = Image.fromarray(np.concatenate(parts, axis=1))
+        elif name in ('vegeta_ssj', 'vegeta_blue'):
+            # Same suit, armour, gold and skin as Base, and hair on Goku's colours for this form.
+            arr = recolor(np.array(Image.open(path).convert('RGBA')), form_pal[name])
+            image = Image.fromarray(arr)
         sheet = load_sheet(path, True, image)
         n_extra = len(sheet['frames']) - len(v['segs'])
         assert n_extra == (2 if name == 'vegeta_base' else 0), name

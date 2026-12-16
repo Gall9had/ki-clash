@@ -1908,7 +1908,7 @@ function renderSpriteRef() {
       <div class="sub">Rows reused for a different action than their sheet label: Goku's “Walk” row is his arms-crossed guard, so it's his block, and he walks with his fighting stance
       (in Super Saiyan the “Fighting stance” row is the same guard, so he uses his idle there). Vegeta's “Walk” row is his run, so he walks with his fighting stance;
       he has no guard row, so in Super Saiyan and Super Saiyan Blue his guard is the first two frames of his full-charge power-up (#145, #146, arms crossed).
-      Base has no guard, so the build adds those two Super Saiyan frames to his Base sheet with the hair recoloured, and recolours his whole Base sheet toward Goku's palette.</div>`);
+      Base has no guard, so the build adds those two Super Saiyan frames to his Base sheet with the hair recoloured, and recolours his whole Base sheet toward Goku's palette. His Super Saiyan and Blue sheets get the same suit, armour and skin colours, and in every form his hair uses Goku's hair colours for that form.</div>`);
     const bar = document.createElement('div'); bar.className = 'bar';
     const btn = (label, on, fn) => { const b = document.createElement('button'); b.textContent = label; if (on) b.className = 'on'; b.onclick = fn; bar.appendChild(b); };
     for (const k of ROSTER) btn(CHARS[k].name, state.ch === k, () => { state.ch = k; render(); });
