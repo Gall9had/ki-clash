@@ -142,6 +142,34 @@ function anim(sheetName, key) {
   return a.idle;
 }
 
+// Rows whose sheet label doesn't match how they look. The sheets label Goku's arms-crossed
+// guard as "Walk" (and, in Super Saiyan, also as "Fighting stance"), so those frames become
+// his block, and he walks with his fighting stance instead. Vegeta's "Walk" row is his run,
+// so he walks with his fighting stance too. Vegeta has no guard sprite; his block holds the
+// first fighting-stance frame.
+// value: [row the frames come from, optional frame slice]
+const ANIM_OVERRIDES = {
+  goku_base: { block: ['walk'], walk: ['stance'] },
+  goku_ssj: { block: ['walk'], walk: ['idle'], stance: ['idle'] },
+  goku_blue: { block: ['walk'], walk: ['stance'] },
+  vegeta_base: { walk: ['stance'], block: ['stance', 0, 1] },
+  vegeta_ssj: { walk: ['stance'], block: ['stance', 0, 1] },
+  vegeta_blue: { walk: ['stance'], block: ['stance', 0, 1] },
+};
+function applyAnimOverrides() {
+  for (const name in ANIM_OVERRIDES) {
+    const sh = DATA.sheets[name], orig = Object.assign({}, sh.anims), origL = Object.assign({}, sh.labels);
+    sh.reused = {};
+    for (const key in ANIM_OVERRIDES[name]) {
+      const [from, a, b] = ANIM_OVERRIDES[name][key];
+      sh.anims[key] = a == null ? orig[from].slice() : orig[from].slice(a, b);
+      sh.labels[key] = origL[from];
+      sh.reused[key] = from;
+    }
+  }
+}
+applyAnimOverrides();
+
 // which sheet row anim() actually ends up using for a key
 function animSource(sheetName, key) {
   const a = DATA.sheets[sheetName].anims;
@@ -344,13 +372,13 @@ class Fighter {
       case 'walk': return loop('walk', 7);
       case 'run': return this.runT > 36 ? loop('topspeed', 4) : loop('run', 5);
       case 'duck': return A('duck')[0];
-      case 'block': return (this.grounded() ? A('stance') : A('fly'))[0];
+      case 'block': return once('block', 5);
       case 'jump': {
         if (this.vy < -1.6) return once('jumpRise', 6);
         if (this.vy < 1.4) return A('jumpPeak')[0];
         return A('jumpFall')[0];
       }
-      case 'fly': return loop('fly', 6);
+      case 'fly': return this.flyGuard ? once('block', 5, this.flyGuard) : loop('fly', 6);
       case 'land': return once('land', 4);
       case 'attack': { const m = this.move; return m.frames[Math.min(m.frames.length - 1, Math.floor(this.moveT / m.tpf))]; }
       case 'barrage': return loop('barrage', 3);
@@ -549,6 +577,12 @@ class Fighter {
     const faceOpp = () => { if (Math.abs(o.x - this.x) > 2) this.facing = Math.sign(o.x - this.x); };
     switch (S) {
       case 'idle': case 'stance': case 'walk': case 'duck': case 'block': case 'land': {
+        if (S === 'block' && (this.flying || this.y < GROUND - 0.5)) {
+          // blocked a hit in the air: hold the guard briefly, then carry on
+          this.vx *= 0.85; if (this.flying) this.vy *= 0.85;
+          if (this.t > 12) this.setState(this.flying ? 'fly' : 'jump');
+          break;
+        }
         if (S === 'land' && this.t < 6) { this.vx *= 0.7; break; }
         if (S === 'stance' && this.t > 40) this.setState('idle');
         faceOpp();
@@ -556,7 +590,8 @@ class Fighter {
         if (c.down('up')) { this.vy = -6.6; this.vx = (c.down('right') - c.down('left')) * 1.9 * this.speed; this.y -= 1; this.setState('jump'); sfx('jump'); break; }
         if (c.down('down')) { this.vx = 0; this.setState('duck', true); break; }
         const dx = c.down('right') - c.down('left');
-        if (dx) { this.vx = dx * mv * (dx === this.facing ? 1 : 0.8); this.setState('walk', true); }
+        if (dx === this.facing) { this.vx = dx * mv; this.setState('walk', true); }
+        else if (dx) { this.vx = dx * mv * 0.7; this.setState('block', true); } // holding away = guard while backing off
         else { this.vx = 0; if (S === 'walk' || S === 'duck' || S === 'block' || S === 'land') this.setState('idle'); }
         break;
       }
@@ -582,6 +617,7 @@ class Fighter {
         if (!inputs) { this.vx *= 0.85; this.vy *= 0.85; break; }
         const dx = c.down('right') - c.down('left'), dy = c.down('down') - c.down('up');
         const sp = 2.3 * this.speed;
+        this.flyGuard = this.holdingBack() ? (this.flyGuard || 0) + 1 : 0;
         this.vx += (dx * sp - this.vx) * 0.2; this.vy += (dy * sp - this.vy) * 0.2;
         if (dy > 0 && this.y >= GROUND - 1) { this.flying = false; this.y = GROUND; this.setState('land'); }
         break;
@@ -1722,12 +1758,12 @@ function spriteActions(charKey, form) {
   // movement
   add('Movement', 'Idle', 'Standing still', 'idle', 9);
   add('Movement', 'Fighting stance', 'After an attack; also the win pose', 'stance', 7);
-  add('Movement', 'Walk', 'Left / right', 'walk', 7);
+  add('Movement', 'Walk', 'Toward the opponent', 'walk', 7);
   add('Movement', 'Run', 'Double-tap forward', 'run', 5);
   add('Movement', 'Top speed', 'Keep running for 0.6 s', 'topspeed', 4);
   add('Movement', 'Duck', 'Down', 'duck', 1);
-  add('Movement', 'Block (ground)', 'Hold away from the opponent', 'stance', 1, { frames: [anim(sh, 'stance')[0]], note: 'first frame of Fighting stance' });
-  add('Movement', 'Block (air)', 'Hold away while flying or jumping', 'fly', 1, { frames: [anim(sh, 'fly')[0]], note: 'first frame of Flying' });
+  add('Movement', 'Block (ground)', 'Hold away from the opponent; you back off slowly in guard', 'block', 5, { once: true, note: 'plays once, then holds the last frame' });
+  add('Movement', 'Block (air)', 'Hold away while flying, or block a hit in the air', 'block', 5, { once: true, note: 'same guard as on the ground' });
   add('Movement', 'Jump: rising', 'Up', 'jumpRise', 6, { once: true });
   add('Movement', 'Jump: peak', 'Top of the jump', 'jumpPeak', 1);
   add('Movement', 'Jump: falling', 'Coming down', 'jumpFall', 1);
@@ -1865,7 +1901,10 @@ function renderSpriteRef() {
     wrap.insertAdjacentHTML('beforeend', `<h1>KI CLASH 2D · SPRITES</h1>
       <div class="sub">Every action in <b>fighter2d.html</b> and the exact atlas frames it plays, in order, read from the game's own animation and move tables.
       The number under a frame is its index in <code>2d/assets/${sh}_atlas.png</code>. The preview on the right plays it at game speed.
-      <span class="legend"><i></i>marks the frames where a hit can land (or where a ki blast leaves the hand).</span></div>`);
+      <span class="legend"><i></i>marks the frames where a hit can land (or where a ki blast leaves the hand).</span></div>
+      <div class="sub">Rows reused for a different action than their sheet label: Goku's “Walk” row is his arms-crossed guard, so it's his block, and he walks with his fighting stance
+      (in Super Saiyan the “Fighting stance” row is the same guard, so he uses his idle there). Vegeta's “Walk” row is his run, so he walks with his fighting stance;
+      he has no guard sprite, so his block holds his first fighting-stance frame.</div>`);
     const bar = document.createElement('div'); bar.className = 'bar';
     const btn = (label, on, fn) => { const b = document.createElement('button'); b.textContent = label; if (on) b.className = 'on'; b.onclick = fn; bar.appendChild(b); };
     for (const k of ROSTER) btn(CHARS[k].name, state.ch === k, () => { state.ch = k; render(); });
@@ -1890,7 +1929,7 @@ function renderSpriteRef() {
       const srcLabel = r.src ? (DATA.sheets[r.sheet].labels[r.src] || r.src) : null;
       const fellBack = r.src && r.key !== undefined && false;
       let srcTxt = '';
-      if (srcLabel) srcTxt = 'Sheet row: “' + srcLabel + '”';
+      if (srcLabel) srcTxt = 'Sheet row: “' + srcLabel + '”' + (r.src && DATA.sheets[r.sheet].reused && DATA.sheets[r.sheet].reused[r.src] ? ' (reused here, see note at the top)' : '');
       if (r.note) srcTxt += (srcTxt ? ' · ' : '') + r.note;
       const tpfTxt = r.tpfs ? 'variable speed' : (r.frames.length > 1 ? r.tpf + ' ticks/frame' + (r.once ? ', plays once' : ', loops') : 'single frame');
       tr.innerHTML = `<td class="name"><b>${r.name}</b><div class="how">${r.how || ''}</div><div class="src">${srcTxt}${srcTxt ? ' · ' : ''}${tpfTxt}</div></td><td class="strip"></td><td class="prev"></td>`;
