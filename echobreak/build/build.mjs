@@ -1,0 +1,4 @@
+// Bundles everything (engine, models, worlds, sound) into one file: ../echobreak.html
+import { build } from 'esbuild'; import fs from 'fs'; const R = new URL('..', import.meta.url).pathname; const r = await build({ entryPoints: [R + 'src/main.js'], bundle: true, minify: true, format: 'iife', write: false, target: 'es2022', legalComments: 'none' });
+const data = {}; for (const f of fs.readdirSync(R + 'build/gen')) data[f.replace('.bin', '')] = fs.readFileSync(R + 'build/gen/' + f).toString('base64');
+const js = r.outputFiles[0].text.replace(/<\/script/g, '<\\/script'); let h = fs.readFileSync(R + 'src/index.html', 'utf8').replace('<!--CSS-->', () => '<style>' + fs.readFileSync(R + 'src/style.css', 'utf8') + '</style>').replace('<!--JS-->', () => `<script>var MODEL_DATA=${JSON.stringify(data)}</script><script>${js}</script>`); fs.writeFileSync(R + '../echobreak.html', h); console.log('echobreak.html', (h.length / 1048576).toFixed(1), 'MB');

@@ -1,0 +1,27 @@
+import { V3, rand, clamp, damp } from './util.js'; import { G, foes } from './combat.js';
+const A = new V3();
+// The CPU plays through the same buttons as the player: it reads threats after a reaction delay, then picks a plan.
+export class AI {
+  constructor(f, lvl) { this.f = f; this.l = lvl; this.think = 0; this.plan = 'approach'; this.pt = 0; this.sd = Math.random() < .5 ? -1 : 1; this.combo = 0; this.act = 0; }
+  update(dt) {
+    const f = this.f, I = f.in, L = this.l, t = f.target; if (!f.alive || !t) return; const P = f.pr = {}; I.x = I.y = I.z = 0; I.boost = I.guard = I.charge = I.blast = I.hold = 0; if (G.state !== 'fight') return;
+    this.pt -= dt; this.act -= dt; const g = f.gap(), react = [.05, .16, .34, .5][L], agg = [.45, .72, .95, 1.1][L], boss = f.boss;
+    if (['hurt', 'launch'].includes(f.state)) { const tech = f.state === 'launch'; if (f.taken > [14, 10, 7, 5][L] && f.sta > 38 && Math.random() < dt * [.3, 1.2, 2.8, 4.5][L]) P.evade = 1; else if (tech && f.st > .35 && Math.random() < dt * [1, 3, 6, 9][L]) P.step = 1; this.combo = 0; return; }
+    if (f.state === 'melee') { if (!this.cd) this.cd = 1; if (f.combo > 0 || f.atk?.lunge) { if (Math.random() < dt * 26 * agg) { this.combo++; if (this.combo > 3 && Math.random() < .35) { P.smash = 1; this.combo = 0; } else P.light = 1; } if (t.state === 'hurt' && f.str >= 4 && f.ki >= 100 && Math.random() < dt * 2 * agg) P.skill = this.best(g); } return; }
+    if (f.chaseT > 0 && f.victim?.state === 'launch' && f.chaseT < .85 && Math.random() < dt * [1, 3.5, 8, 14][L]) { P[Math.random() < .4 ? 'smash' : 'light'] = 1; return; }
+    if (f.state === 'smash') { I.hold = f.chg < (this.hold || .1) ? 1 : 0; if (t.state === 'guard') I.hold = 1; return; }
+    // threats
+    let threat = 0; for (const q of G.projs) if (q.team !== f.team && q.team >= 0 && !(q.delay > 0)) { const d = A.copy(f.c).sub(q.p), l = d.length(); if (l < q.v.length() * .3 + 2 && d.dot(q.v) > 0) threat = Math.max(threat, q.r > .9 ? 3 : 1); } for (const b of G.beams) if (b.team !== f.team && !b.clash) { A.copy(f.c).sub(b.o); const al = A.dot(b.d); if (al > 0 && A.addScaledVector(b.d, -al).length() < b.r + 3.5) threat = 3; } if ((t.state === 'melee' || t.state === 'smash') && g < 6 && t.target === f) threat = Math.max(threat, 2);
+    if (threat && !boss) { this.rt = (this.rt || 0) + dt; if (this.rt > [.4, .24, .13, .07][L]) { if (threat === 3 && Math.random() < react * dt * 30) { I.x = this.sd; I.y = Math.random() < .5 ? 1 : -.6; if (f.sta > 13) P.step = 1; } else if (threat <= 2 && this.gd === undefined) this.gd = Math.random() < react ? rand(.25, .7) : 0; if (this.gd > 0) { this.gd -= dt; I.guard = 1; if (t.state === 'smash' && t.chg > .25 && f.sta > 20) { P.step = 1; I.x = this.sd; } return; } } } else { this.rt = 0; this.gd = undefined; }
+    if (f.state === 'guard') { return; }
+    if (f.echo >= (G.stage.D.half ? 25 : 50) && f.ev.length > 10 && L > 0 && g < 25 && Math.random() < dt * .22 * L) P.echo = 1;
+    // plan
+    if (this.pt <= 0) { this.sd = Math.random() < .5 ? -1 : 1; this.pt = rand(.35, 1.1) / agg; const r = Math.random(), low = f.ki < 120; if (low && g > 16 && r < .65) { this.plan = 'charge'; this.pt = rand(.6, 1.6); } else if (f.sta < 18) this.plan = 'space'; else if (g > 12 && r < .24) this.plan = 'shoot'; else if (r < .84 * agg) this.plan = 'rush'; else this.plan = r < .94 ? 'circle' : 'space'; if (t.state === 'stun') this.plan = 'rush'; if (boss) this.plan = r < .6 ? 'rush' : r < .85 ? 'circle' : 'shoot'; }
+    if (this.act <= 0 && !['launch'].includes(t.state)) { this.act = rand(.5, 1.6) / agg; const r = Math.random(); if (boss) { if (r < .55) { P.skill = Math.random() < .12 && f.ki >= 300 ? 3 : Math.floor(Math.random() * 3); f.ki = Math.max(f.ki, 200); } else if (g < 3 && r < .8) { f.sta = 100; P.evade = 1; } return; } if (f.ki >= 200 && f.awk <= 0 && f.hp < f.maxHp * .7 && r < .35 && g > 8) { P.awaken = 1; return; } if (f.ki >= 300 && r < (f.hp < f.maxHp * .5 ? .4 : .16) * agg) { P.skill = 3; return; } if (f.ki >= 100 && r < .4 * agg) { P.skill = this.best(g); return; } if (f.echo >= 50 && f.ev.length > 12 && r < .55 && L > 0) { P.echo = 1; } }
+    if (this.plan === 'charge' && g > 10) { I.charge = 1; return; }
+    if (this.plan === 'shoot') { I.blast = 1; I.x = this.sd * .7; I.y = Math.sin(G.t * 2 + f.maxHp) * .4; if (f.mag <= 0) this.pt = 0; return; }
+    if (this.plan === 'rush') { I.z = 1; if (g > 9 && f.sta > 16) I.boost = 1; if (g < (boss ? 7 : 11) && Math.random() < dt * 9 * agg) { if (t.state === 'guard') { if (Math.random() < .5) P.break = 1; else { P.smash = 1; this.hold = rand(.1, .4); } } else if (Math.random() < .16) { P.smash = 1; this.hold = rand(.08, .3); } else P.light = 1; } if (!boss && L > 1 && g < 7 && Math.random() < dt * .8) { I.x = this.sd; P.step = 1; } return; }
+    if (this.plan === 'space') { I.z = -1; I.x = this.sd * .5; I.boost = f.sta > 40 && g < 8 ? 1 : 0; return; } I.x = this.sd; I.z = g > 14 ? .5 : 0; I.y = Math.sin(G.t * 1.3 + this.f.team) * .5;
+  }
+  best(g) { const id = this.f.def.id, w = { ryn: g > 9 ? [0, 2, 1] : [1, 0, 1], bram: g > 10 ? [0, 0, 1] : [2, 1, 2], vesper: g > 9 ? [0, 2, 0] : [1, 2, 0], cinder: g > 12 ? [2, 0, 2] : [0, 1, 1], toll: g > 9 ? [0, 1, 1] : [2, 0, 0], abyssa: [0, 1, 2], pip: g > 9 ? [0, 1, 2] : [2, 0, 2], regent: this.f.hp < this.f.maxHp * .6 ? [1, 2, 0] : [2, 0, 2] }[id] || [0, 1, 2]; return w[Math.random() * 3 | 0]; }
+}

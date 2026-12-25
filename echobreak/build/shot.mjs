@@ -1,0 +1,3 @@
+import {createRequire} from 'module';const {chromium}=createRequire('/')('playwright');const [,,url,js,...rest]=process.argv;
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1600,height:900}});p.on('console',m=>['error','warning'].includes(m.type())&&!/GPU stall|GL Driver/.test(m.text())&&console.log(m.text().slice(0,900)));p.on('pageerror',e=>console.log('ERR',e.stack));
+await p.goto(url);await p.waitForFunction('window.ready',{timeout:60000});for(const s of JSON.parse(js)){const v=await p.evaluate(s[1]);if(v!==undefined&&v!==null)console.log(JSON.stringify(v));if(s[0])await p.screenshot({path:s[0]})}await b.close();
